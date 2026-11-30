@@ -17,4 +17,6 @@ Este repositorio contiene código y documentación técnica. Los modelos, datos 
 
 ## Estado de auditoría — 2026-11-29
 
-Se corrigieron cinco fallos confirmados en PC y el cliente Android: reintentos idempotentes de Trabajo, publicación atómica de DOCX/PPTX y descarga/extracción validada de motores, además de los ajustes de CI para Android. La suite local reportó 218 pruebas aprobadas. La prueba física final en POCO se registra por separado; no se presenta aquí como completada.
+Se corrigieron siete fallos confirmados en PC y en fuente móvil. La suite local pasó 218/218; py_compile pasó en los módulos principales.
+
+La auditoría incluye comprobación física del POCO F6 con Morlet Reloj 2.0.12/2037: APK instalado verificado por hash, historial conservado y una lectura remota de solo lectura hacia Matick en PC completada. Quedan 36 escenarios móviles pendientes; la lista y sus límites están en docs/AUDITORIA-200-FALLOS-2026-11-29.md.

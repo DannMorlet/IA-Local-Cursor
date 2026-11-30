@@ -3676,6 +3676,9 @@ def _control_parado() -> bool:
         with _CHAT_CANCEL_LOCK:
             if solicitud_id in _CHAT_CANCELADAS:
                 return True
+    evento_objetivo = getattr(_CHAT_LOCAL, "objetivo_cancel_event", None)
+    if evento_objetivo is not None and evento_objetivo.is_set():
+        return True
     try:
         return _archivo_parar().exists()
     except OSError:
@@ -4785,16 +4788,44 @@ def _objetivo_ejecutar_ciclo_motor(
 
     if motor_ef == "local":
         sp = _objetivo_system_prompt(server, obj.get("system_prompt") or "")
-        return _run_work_turn(
-            server,
-            modelo_ef,
-            msgs_turno,
-            params_rapidos,
-            sp,
-            _objetivo_contexto(server, obj),
-            conversacion_id=obj.get("conversacion_id") or ("objetivo-" + obj["id"]),
-            proyecto_id=obj.get("proyecto_id"),
-        )
+        objetivo_id = str(obj.get("id") or "").strip()
+        evento_cancelacion = threading.Event()
+        with _OBJETIVO_CANCEL_LOCK:
+            evento_previo = _OBJETIVO_CANCEL_EVENTOS.get(objetivo_id) if objetivo_id else None
+            if objetivo_id:
+                _OBJETIVO_CANCEL_EVENTOS[objetivo_id] = evento_cancelacion
+        evento_thread_previo = getattr(_CHAT_LOCAL, "objetivo_cancel_event", None)
+        _CHAT_LOCAL.objetivo_cancel_event = evento_cancelacion
+        try:
+            resultado = _run_work_turn(
+                server,
+                modelo_ef,
+                msgs_turno,
+                params_rapidos,
+                sp,
+                _objetivo_contexto(server, obj),
+                conversacion_id=obj.get("conversacion_id") or ("objetivo-" + obj["id"]),
+                proyecto_id=obj.get("proyecto_id"),
+            )
+            if isinstance(resultado, dict) and _PLAN_ACTUAL:
+                resultado = dict(resultado)
+                resultado["plan_tareas"] = [dict(paso) for paso in _PLAN_ACTUAL if isinstance(paso, dict)]
+            return resultado
+        finally:
+            if evento_thread_previo is None:
+                try:
+                    delattr(_CHAT_LOCAL, "objetivo_cancel_event")
+                except AttributeError:
+                    pass
+            else:
+                _CHAT_LOCAL.objetivo_cancel_event = evento_thread_previo
+            if objetivo_id:
+                with _OBJETIVO_CANCEL_LOCK:
+                    if _OBJETIVO_CANCEL_EVENTOS.get(objetivo_id) is evento_cancelacion:
+                        if evento_previo is None:
+                            _OBJETIVO_CANCEL_EVENTOS.pop(objetivo_id, None)
+                        else:
+                            _OBJETIVO_CANCEL_EVENTOS[objetivo_id] = evento_previo
     if motor_ef == "hermes":
         prompt_h = _objetivo_contexto(server, obj) + "\n\n" + pedido
         res = hermes_puente.ejecutar_turno(
@@ -4997,6 +5028,11 @@ def _objetivo_registrar_ciclo(
     obj["ciclo"] = int(obj.get("ciclo", 0)) + 1
     obj["ultimo_ciclo_ts"] = time.time()
     estado = _objetivo_estado_de(contenido)
+    plan_resultado = resultado.get("plan_tareas")
+    pasos_plan = [paso for paso in plan_resultado if isinstance(paso, dict)] if isinstance(plan_resultado, list) else []
+    pasos_pendientes = [paso for paso in pasos_plan if paso.get("estado") != "hecho"]
+    plan_incompleto = bool(pasos_plan and pasos_pendientes)
+    requiere_verificacion = False
     tokens = int(len(contenido) / 3.5) + 900 * len(usadas) + 1500
     obj["tokens_total"] = int(obj.get("tokens_total", 0)) + tokens
     obj["tokens_desde_compactar"] = int(obj.get("tokens_desde_compactar", 0)) + tokens
@@ -5030,20 +5066,29 @@ def _objetivo_registrar_ciclo(
         inventadas = sorted({n for n in re.findall(r"`([a-z]+_[a-z_]+)`", contenido) if n not in conocidas})
         escribio = bool(set(usadas) & _OBJ_TOOLS_ESCRITURA)
         verifico = _objetivo_verificacion_real(resultado, usadas)
-        if inventadas or not usadas or not verifico or (resultado.get("programacion") or {}).get("pendiente"):
+        if inventadas or not usadas or not verifico or (resultado.get("programacion") or {}).get("pendiente") or plan_incompleto:
             estado = "SIGUE"
+            if inventadas:
+                motivo_cumplido = "afirmó usar %s sin usarlas" % ", ".join(inventadas)
+            elif plan_incompleto:
+                hechos_plan = len(pasos_plan) - len(pasos_pendientes)
+                motivo_cumplido = "su plan sigue en %d/%d pasos" % (hechos_plan, len(pasos_plan))
+            elif usadas and not verifico:
+                motivo_cumplido = "falta una comprobación real exitosa"
+            elif usadas and (resultado.get("programacion") or {}).get("pendiente"):
+                motivo_cumplido = "hay trabajo o pruebas pendientes"
+            elif usadas:
+                motivo_cumplido = "hay trabajo o pruebas pendientes"
+            else:
+                motivo_cumplido = "no usó ninguna herramienta"
             obj["avance"].append(
-                "AVISO DEL SISTEMA (FORZADO): el ciclo %d dijo CUMPLIDO pero %s. NO está cumplido: ejecútalo de verdad con "
-                "herramientas y compruébalo."
-                % (
-                    obj["ciclo"],
-                    ("afirmó usar %s sin usarlas" % ", ".join(inventadas))
-                    if inventadas
-                    else ("falta una comprobación real exitosa" if usadas and not verifico else "hay trabajo o pruebas pendientes" if usadas else "no usó ninguna herramienta"),
-                )
+                "AVISO DEL SISTEMA (FORZADO): el ciclo %d dijo CUMPLIDO pero %s. NO está cumplido: termina los pasos pendientes "
+                "con herramientas reales y comprueba el resultado."
+                % (obj["ciclo"], motivo_cumplido)
             )
-            obj["por_verificar"] = bool(usadas)
-            envivo.registrar("aviso", "Objetivo: falta una acción o una comprobación real; continúa trabajando.")
+            requiere_verificacion = bool(usadas or plan_incompleto)
+            obj["por_verificar"] = requiere_verificacion
+            envivo.registrar("aviso", "Objetivo: falta una acción, completar pasos del plan o una comprobación real; continúa trabajando.")
     elif estado == "BLOQUEADO":
         obj["por_verificar"] = False
         obj["bloqueos_rechazados"] = int(obj.get("bloqueos_rechazados", 0)) + 1
@@ -5056,7 +5101,7 @@ def _objetivo_registrar_ciclo(
             )
             envivo.registrar("aviso", "Objetivo: bloqueado rechazado (#%d); probando otra vía." % obj["bloqueos_rechazados"])
     else:
-        obj["por_verificar"] = False
+        obj["por_verificar"] = bool(plan_incompleto or requiere_verificacion)
         if not usadas:
             obj["avance"].append(
                 "AVISO DEL SISTEMA (FORZADO): respondiste en el ciclo %d sin usar herramientas. "
@@ -5884,7 +5929,11 @@ def _objetivo_accion(
         ocupado = bool(obj and obj.get("estado") in ("trabajando", "esperando-modelo"))
         if not ocupado or forzar_inmediato:
             if ocupado and obj and obj.get("cola_id"):
+                obj["estado"] = "detenido"
+                obj["nota"] = "Reemplazado por un nuevo objetivo."
+                _objetivo_guardar(obj)
                 _objetivo_store_sync(str(obj["cola_id"]), "detenido", {"nota": "Reemplazado por un nuevo objetivo."})
+                _objetivo_cancelar_en_curso(str(obj.get("id") or ""))
             nuevo_obj = _objetivo_activar_desde_cola(server, creado, reemplazar=True)
             _objetivo_publicar_en_conversacion(
                 server,
@@ -5904,7 +5953,11 @@ def _objetivo_accion(
         if not item:
             raise ValueError("No encontré ese objetivo en la cola.")
         if obj and obj.get("estado") in ("trabajando", "esperando-modelo") and obj.get("cola_id") and str(obj["cola_id"]) != objetivo_id:
+            obj["estado"] = "pausado"
+            obj["nota"] = "Pausado al iniciar otro objetivo."
+            _objetivo_guardar(obj)
             _objetivo_store_sync(str(obj["cola_id"]), "pausado", {"nota": "Pausado al iniciar otro objetivo."})
+            _objetivo_cancelar_en_curso(str(obj.get("id") or ""))
         _obj_store().preparar_para_iniciar(objetivo_id)
         item = _obj_store().obtener(objetivo_id) or item
         nuevo_obj = _objetivo_activar_desde_cola(server, item, reemplazar=True)
@@ -5918,6 +5971,7 @@ def _objetivo_accion(
             obj["nota"] = "Todos los objetivos fueron detenidos por ti."
             obj["en_ciclo"] = False
             _objetivo_guardar(obj)
+            _objetivo_cancelar_en_curso(str(obj.get("id") or ""))
         envivo.registrar("aviso", "Todos los objetivos fueron detenidos.")
         return _objetivo_publico()
     if accion == "cola_borrar":
@@ -5931,6 +5985,7 @@ def _objetivo_accion(
                 except Exception:  # noqa: BLE001
                     pass
             _objetivo_guardar(None)
+            _objetivo_cancelar_en_curso(str(obj.get("id") or ""))
         _obj_store().borrar(objetivo_id)
         return _objetivo_publico()
     if not obj:
@@ -5992,10 +6047,13 @@ def _objetivo_accion(
             except (OSError, sqlite3.Error, ValueError):
                 pass
         _objetivo_guardar(None)
+        _objetivo_cancelar_en_curso(str(obj.get("id") or ""))
         return _objetivo_publico()
     else:
         raise ValueError("accion debe ser crear, detener, reanudar, borrar, inyectar, config, cola_iniciar, cola_detener o cola_borrar.")
     _objetivo_guardar(obj)
+    if accion in ("pausar", "detener"):
+        _objetivo_cancelar_en_curso(str(obj.get("id") or ""))
     if accion == "reanudar":
         _objetivo_arrancar(server)
     return _objetivo_publico()
@@ -10267,6 +10325,18 @@ _CHAT_LOCAL = threading.local()
 _CHAT_CANCEL_LOCK = threading.Lock()
 _CHAT_ACTIVAS: set[str] = set()
 _CHAT_CANCELADAS: set[str] = set()
+_OBJETIVO_CANCEL_LOCK = threading.Lock()
+_OBJETIVO_CANCEL_EVENTOS: dict[str, threading.Event] = {}
+
+
+def _objetivo_cancelar_en_curso(objetivo_id: str) -> None:
+    objetivo_id = str(objetivo_id or "").strip()
+    if not objetivo_id:
+        return
+    with _OBJETIVO_CANCEL_LOCK:
+        evento = _OBJETIVO_CANCEL_EVENTOS.get(objetivo_id)
+    if evento is not None:
+        evento.set()
 
 
 def _cargar_modelo_openai_local(local, model_state, model_id: str) -> bool:
