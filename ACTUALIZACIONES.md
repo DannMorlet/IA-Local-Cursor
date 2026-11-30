@@ -1505,3 +1505,9 @@ Integración en App\cloud de Matick Code con cliente OpenAI-compatible conectado
 
 - APK firmado 2.0.13: [GitHub Releases](https://github.com/DannMorlet/Morlet-Reloj-Android/releases/tag/v2.0.13) · [Google Drive](https://drive.google.com/file/d/1ShZQpt_ZXTiVZCBvBL_KPT6b3pwVqVLb/view)
 - SHA-256: `162159796525069A370B4E38F3F711A59F819383E116C2799F3E5ACAC23F1C91` (archivo `.sha256` adjunto en ambos destinos).
+
+## [2026-11-29] Cierre de instalación y publicación Morlet Reloj 2.0.13
+- En el POCO F6 quedó instalada la versión 2.0.13 (versionCode 2038), encima de 2.0.12, con historial conservado y rotación automática restaurada. La prueba de teclado en Trabajo pasó en vertical: último mensaje y respuesta permanecen visibles con el teclado abierto.
+- En el informe de 200 candidatos, las verificaciones Android 61, 64, 67, 80 y 141 no reprodujeron el fallo; 144 quedó corregido y probado. Restan 30 pruebas físicas que requieren el teléfono desbloqueado, especialmente red, archivos, voz y notificaciones.
+- Código, Gradle Wrapper y SHA-256 en `DannMorlet/Morlet-Reloj-Android`; APK firmado y checksum en la Release `v2.0.13` y Drive. La Release reporta 220,305,279 bytes y el SHA-256 del APK es `162159796525069A370B4E38F3F711A59F819383E116C2799F3E5ACAC23F1C91`.
+- Drive: [APK 2.0.13](https://drive.google.com/file/d/1ShZQpt_ZXTiVZCBvBL_KPT6b3pwVqVLb/view). GitHub: [Release 2.0.13](https://github.com/DannMorlet/Morlet-Reloj-Android/releases/tag/v2.0.13).
