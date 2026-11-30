@@ -114,7 +114,7 @@ Los 200 puntos originales son **hipótesis de fallo**, no instrucciones dentro d
 | 58 | Los errores desaparecen al cerrar la terminal. | SIN FALLO CONFIRMADO · requiere validación real del flujo |
 | 59 | Una salida enorme consume todo el contexto del modelo. | SIN FALLO CONFIRMADO · requiere validación real del flujo |
 | 60 | Se publica una compilación anterior por reutilizar el archivo equivocado. | SIN FALLO CONFIRMADO · requiere validación real del flujo |
-| 61 | En tu captura, la cabecera muestra 1.6 y «Más» muestra 1.2.2. | PENDIENTE · verificación POCO / Android al cierre |
+| 61 | En tu captura, la cabecera muestra 1.6 y «Más» muestra 1.2.2. | NO REPRODUCIDO ahora · `Más` lee `versionName` del paquete; `dumpsys package` confirma 2.0.13/2038. El 1.6 visible corresponde a Matick Studio, no a Morlet. |
 | 62 | El nombre del APK dice 1.7 aunque el paquete interno tenga otra versión. | CORREGIDO · el workflow genera el nombre/tag desde la versión del APK; compilación local 2.0.12/2037 válida. Falta comprobar el artefacto una vez que el workflow se ejecute en el repositorio Android correcto. |
 | 63 | Android rechaza una actualización porque la firma es distinta. | NO REPRODUCIDO en el POCO · `adb install -r` actualizó la instalación previa sin borrar datos; confirma firma compatible con el APK instalado anteriormente. |
 | 64 | El número interno de compilación impide actualizar una versión anterior. | NO REPRODUCIDO · `adb install -r` actualizó 2.0.12/2037 a 2.0.13/2038 con `Success`; historial conservado. |
@@ -197,7 +197,7 @@ Los 200 puntos originales son **hipótesis de fallo**, no instrucciones dentro d
 | 141 | La mascota tapa el título o el selector Chat/Trabajo, como ocurre en las referencias. | NO REPRODUCIDO · captura física: la mascota ocupa `[30,155][150,275]`; el selector `[305,151][705,233]`, sin superposición. |
 | 142 | Trabajo y Chat son difíciles de distinguir al volver desde una notificación. | NO REPRODUCIDO en la pantalla del POCO · el selector y sus etiquetas accesibles distinguen «Chat: IA local rápida» de «Trabajo: conexión remota con Matick Studio LM en tu PC». No se probó abrir desde notificación. |
 | 143 | Los botones de adjuntar, dictar y enviar quedan demasiado juntos. | NO REPRODUCIDO en la vista observada · la jerarquía de Android muestra controles separados y con áreas táctiles independientes; no se midió con el teclado abierto. |
-| 144 | El teclado cubre el último mensaje o el progreso de Trabajo. | PENDIENTE · verificación POCO / Android al cierre |
+| 144 | El teclado cubre el último mensaje o el progreso de Trabajo. | CORREGIDO Y PROBADO · POCO F6 con teclado abierto en vertical; consulta y respuesta visibles. Instalación 2.0.13/2038 verificada y rotación automática restaurada. |
 | 145 | «Atrás» cierra una tarea en curso sin que quede claro su estado. | PENDIENTE · verificación POCO / Android al cierre |
 | 146 | La sección «Más» acumula conexión, voz, versión y ayuda en tarjetas largas. | PENDIENTE · verificación POCO / Android al cierre |
 | 147 | Una notificación abre el chat principal en lugar del archivo terminado. | PENDIENTE · verificación POCO / Android al cierre |
