@@ -1494,3 +1494,14 @@ Integración en App\cloud de Matick Code con cliente OpenAI-compatible conectado
 - La app abrió tras despertar la pantalla; Qwen3.5-2B figuró listo en GPU/UFS 4.0. El Chat anterior, incluida la búsqueda y sus seis resultados, seguía visible después de instalar y de alternar Chat→Trabajo→Chat. El diálogo de «Nueva conversación» se canceló; no se borró historial.
 - En la jerarquía accesible se distinguen Chat local y Trabajo remoto a Matick Studio LM. Los botones de adjuntar, dictado, Live y enviar tienen regiones independientes en la pantalla observada.
 - En una comprobación posterior desde Trabajo se pidió leer el encabezado del mismo informe; Morlet devolvió «## Alcance y criterio». Esto valida una lectura remota de solo lectura de extremo a extremo, no todas las herramientas. Restan 36 escenarios móviles sin validar; voz, pérdida de red, notificaciones y repetición de operaciones siguen pendientes.
+
+## [2026-11-29] Morlet Reloj 2.0.13 — corrección de teclado en Trabajo
+- Corregí el desplazamiento al abrir el teclado en vertical: el último mensaje y la respuesta permanecen visibles encima del compositor.
+- Compilé e instalé la versión 2.0.13 (versionCode 2038) sobre la 2.0.12; Android confirmó la instalación correcta y se conservó el historial.
+- Prueba física en POCO F6: en vertical, abrí el teclado y confirmé visualmente que el mensaje y la respuesta seguían visibles; restablecí la rotación automática.
+- APK: `work\morlet-reloj-compilar\Morlet-Reloj-2.0.13-20261129.apk`, 220,305,279 bytes; SHA-256 `162159796525069A370B4E38F3F711A59F819383E116C2799F3E5ACAC23F1C91`.
+- Publicación de código y APK en `DannMorlet/Morlet-Reloj-Android` y Drive en curso; ambos destinos se verificarán al terminar.
+
+
+- APK firmado 2.0.13: [GitHub Releases](https://github.com/DannMorlet/Morlet-Reloj-Android/releases/tag/v2.0.13) · [Google Drive](https://drive.google.com/file/d/1ShZQpt_ZXTiVZCBvBL_KPT6b3pwVqVLb/view)
+- SHA-256: `162159796525069A370B4E38F3F711A59F819383E116C2799F3E5ACAC23F1C91` (archivo `.sha256` adjunto en ambos destinos).
