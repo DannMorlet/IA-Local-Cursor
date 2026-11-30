@@ -1,0 +1,144 @@
+/* Vista «Orquestador IA»: espacio separado de Trabajo, sin solapes en 5 anchos. */
+#view-orquestador {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-width: 1100px;
+  width: 100%;
+  margin-inline: auto;
+  padding: 24px clamp(16px, 3vw, 40px) 28px;
+  box-sizing: border-box;
+}
+
+.oq-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.oq-cabeza h2 { margin: 0; }
+.oq-cabeza p {
+  margin: 4px 0 0;
+  max-width: 62ch;
+}
+
+.oq-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.oq-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.oq-chip[data-estado="listo"] { color: #1a7f37; }
+.oq-chip[data-estado="apagado"] { color: #b42318; }
+.oq-chip[data-estado="normal"],
+.oq-chip[data-estado="cargando"] { color: #665100; }
+
+.oq-select {
+  max-width: min(320px, 100%);
+  min-height: 34px;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.oq-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.oq-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.oq-pill {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.14);
+  white-space: nowrap;
+}
+
+.oq-lista {
+  min-height: 280px;
+  max-height: calc(100vh - 340px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.oq-lista .message {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.oq-detalle {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.oq-detalle summary { cursor: pointer; }
+.oq-pasos p { margin: 4px 0; }
+
+.oq-escribir {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.oq-escribir textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 180px;
+  resize: vertical;
+}
+
+.oq-pensando { opacity: 0.85; }
+
+@media (max-width: 480px) {
+  .oq-cabeza h2 { font-size: 18px; }
+  .oq-lista { max-height: calc(100vh - 380px); }
+  .oq-escribir { flex-wrap: wrap; }
+  .oq-escribir textarea { flex-basis: 100%; }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  #view-orquestador { padding-inline: 8px; }
+  .oq-select { max-width: 240px; }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  #view-orquestador { max-width: 900px; }
+}
+
+@media (min-width: 1025px) and (max-width: 1440px) {
+  #view-orquestador { max-width: 1000px; }
+  .oq-lista { max-height: calc(100vh - 320px); }
+}
+
+@media (min-width: 1441px) {
+  #view-orquestador { max-width: 1100px; }
+}

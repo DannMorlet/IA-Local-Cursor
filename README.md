@@ -1,33 +1,20 @@
-# Matick Studio LM · Control de IA — instrucciones maestras
+# Matick Studio LM
 
-**Proyecto:** Matick Studio LM / Matick Codex (Windows). **Propietario:** Morlet. **Idioma:** español mexicano.
+Código fuente curado de Matick Studio LM, actualizado al 29 de noviembre de 2026. Incluye el backend local, interfaz web, Matick Code CLI, integraciones, herramientas y pruebas disponibles en el proyecto.
 
-> **Estado al 11 de noviembre de 2026:** repositorio documental reactivado tras una limpieza deliberada. Aquí quedan las decisiones de nuestras conversaciones para **GPT/Codex, Claude Code y Gemini CLI**. No son prueba de que una función esté instalada, integrada o verificada en el PC.
+## Estructura
 
-## Empieza aquí
+- `App/cloud/matick_cloud/`: backend Python y UI web local.
+- `App/cloud/matick_code/`: módulos de Matick Code.
+- `App/cloud/tests/`: pruebas del backend.
+- `App/matick_code_cli/`: CLI modular en JavaScript.
+- `App/integrations/`: conectores locales.
+- `App/tools/` y `App/docs/`: utilidades y documentación técnica.
 
-**[📘 Briefing maestro de Morlet](docs/BRIEFING_MAESTRO_MORLET_2026-11-11.md)**: visión, recursos, flujo autónomo, modelos, prioridades, restricciones y acuerdos del usuario.
+## Privacidad y archivos locales
 
-Guías por agente: [`AGENTS.md`](AGENTS.md) (GPT/Codex), [`CLAUDE.md`](CLAUDE.md) (Claude Code) y [`GEMINI.md`](GEMINI.md) (Gemini CLI, incluido el nombre «Gemini Argon 4» referido por Morlet).
+Este repositorio contiene código y documentación técnica. Los modelos, datos de usuario, bases locales, credenciales, runtimes, cachés y binarios del equipo permanecen fuera del repositorio. Copia `.env.example` a `.env` y configura tus valores localmente.
 
-Especificaciones: [Supervisor (NPU)](docs/SUPERVISOR_NPU.md) · [Autonomía y seguridad](docs/AUTONOMIA_SEGURIDAD.md) · [Matick Live Local](docs/MATICK_LIVE_LOCAL.md) · [Estado y evidencias](docs/ESTADO_Y_EVIDENCIAS.md).
+## Estado de auditoría — 2026-11-29
 
-## Reglas clave
-
-- **No mezclar proyectos:** Matick Studio LM y Matick Codex son distintos de Morlet Reloj, Manguito, LM Studio y otros repositorios.
-- **Supervisor (NPU):** su modelo, herramientas, RAGs, índices, configuración y memoria son independientes. Etiqueta **`(NPU)`** siempre. No fallback silencioso a CPU, GPU o nube.
-- **Autonomía con evidencia:** editar, compilar, probar, registrar errores, corregir y reintentar *dentro de un workspace autorizado*. Sin evidencia no se declara resuelto.
-- **Seguridad:** no modificar Windows, Defender, TPM, arranque, archivos del sistema ni instalar software riesgoso. Cualquier elevación, operación destructiva o consumo premium requiere autorización explícita.
-- **Costos:** modelo económico por defecto; modelos más caros solo cuando se justifiquen y Morlet apruebe el uso. No prometer cinco horas de créditos.
-- **La documentación no es una orden automática:** los agentes solo ejecutan tareas cuando Morlet las solicita y dentro de los permisos disponibles.
-
-## Ubicación del prototipo previo
-
-El [PR #6 en `DannMorlet/Pruebas`](https://github.com/DannMorlet/Pruebas/pull/6) contiene **un prototipo de laboratorio** de memoria SQLite y configuración NPU, separado de este repositorio. No copiar ni activar ese código sin revisar cambios, seguridad, pruebas y autorización. El README de aquí no representa una app compilada.
-
-## Flujo para continuar
-
-1. Leer `README.md`, el briefing maestro y la guía del agente.
-2. Identificar **qué es requisito, diseño, prototipo, prueba CI o verificación real**.
-3. Seleccionar la tarea concreta solicitada; planear una implementación modular con respaldo y límites de permisos.
-4. Probar y documentar resultados reproducibles; evitar PR o cambios masivos ajenos a la tarea.
+Se corrigieron cinco fallos confirmados en PC y el cliente Android: reintentos idempotentes de Trabajo, publicación atómica de DOCX/PPTX y descarga/extracción validada de motores, además de los ajustes de CI para Android. La suite local reportó 218 pruebas aprobadas. La prueba física final en POCO se registra por separado; no se presenta aquí como completada.

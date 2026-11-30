@@ -1,0 +1,9 @@
+.m3d-marco { position: relative; background: #111; border-radius: 14px; overflow: hidden; border: 1px solid var(--linea);
+  height: min(70vh, 640px); min-height: 260px; }
+.m3d-marco canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.m3d-marco canvas:active { cursor: grabbing; }
+.m3d-marco img { width: 100%; height: 100%; object-fit: contain; display: block; background: #f6f2ec; }
+.m3d-marco [hidden] { display: none; }
+.cam-controles select { padding: 10px 14px; border-radius: 999px; border: 1px solid var(--linea); background: var(--tarjeta);
+  color: var(--tinta); font: inherit; max-width: 100%; }
+.cam-controles button[aria-pressed="true"] { border-color: var(--acento); color: var(--acento); }

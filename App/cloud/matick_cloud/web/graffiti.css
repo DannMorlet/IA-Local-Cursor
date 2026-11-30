@@ -1,0 +1,51 @@
+body #view-graffiti:not(.hidden) { display: flex; flex: 1 1 auto; flex-direction: column; gap: 11px; min-height: 0; height: auto; overflow: hidden; padding: 14px clamp(14px, 2vw, 28px) 12px; }
+body .graffiti-heading { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 14px; }
+body .graffiti-brand { display: flex; min-width: 0; align-items: center; gap: 12px; }
+body .graffiti-mark { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border: 1px solid #d5c46f; border-radius: 14px; background: linear-gradient(145deg, #fff4bf, #f3d75a); color: #66510a; font-size: 24px; box-shadow: 0 5px 16px #9b79151c; }
+body .graffiti-heading .eyebrow { margin-bottom: 2px; font-size: 9px; }
+body .graffiti-heading h1 { margin: 0; font-size: 1.22rem; letter-spacing: -.3px; }
+body .graffiti-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 8px; align-items: center; }
+body .graffiti-actions button { min-height: 37px; padding: 8px 12px; white-space: nowrap; }
+body .graffiti-status { max-width: min(32vw, 360px); margin-left: 5px; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+body .graffiti-status[data-ready="true"]::before { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #34b27b; box-shadow: 0 0 0 3px #34b27b20; content: ""; vertical-align: 1px; }
+body .graffiti-query { position: relative; display: flex; flex: 0 0 auto; gap: 8px; align-items: center; max-width: 760px; min-height: 43px; padding: 4px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: 0 3px 12px #503f0a0a; }
+body .graffiti-search-icon { padding: 0 2px 0 9px; color: var(--muted); font-size: 22px; line-height: 1; }
+body .graffiti-query input { flex: 1 1 auto; min-width: 0; height: 34px; padding: 6px 4px; border: 0; border-radius: 7px; outline: 0; background: transparent; color: var(--text); font: inherit; }
+body .graffiti-query input:focus-visible { outline: 0; }
+body .graffiti-query:focus-within { border-color: #d3b746; box-shadow: 0 0 0 3px #e8cf6230; }
+body .graffiti-query button { min-height: 34px; padding: 7px 12px; white-space: nowrap; }
+body .graffiti-result { position: relative; flex: 0 0 auto; max-height: min(22vh, 190px); overflow: auto; padding: 12px 42px 12px 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); }
+body .graffiti-result[hidden] { display: none; }
+body .graffiti-result pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, Consolas, monospace; }
+body .graffiti-result-close { position: absolute; top: 7px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 21px; }
+body .graffiti-result-close:hover { background: var(--soft); color: var(--text); }
+body .graffiti-map-wrap { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid #242d3a; border-radius: 16px; background: #0b0f17; box-shadow: 0 12px 32px #1a1b201c; isolation: isolate; }
+body .graffiti-map { display: block; width: 100%; height: 100%; min-height: 0; border: 0; background: #0b0f17; }
+body .graffiti-map-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: radial-gradient(ellipse at center, #182334, #0b0f17 72%); color: #aab4c3; font-size: 13px; pointer-events: none; transition: opacity .25s ease; }
+body .graffiti-map-loading[hidden] { display: none; }
+body .graffiti-loader { width: 27px; height: 27px; border: 2px solid #344155; border-top-color: #e4c442; border-radius: 50%; animation: graffiti-spin .8s linear infinite; }
+@keyframes graffiti-spin { to { transform: rotate(360deg); } }
+body .graffiti-help { flex: 0 0 auto; margin: -2px 1px 0; color: var(--muted); font-size: 10px; }
+body .graffiti-help span { margin: 0 4px; color: #baa338; }
+body #view-graffiti .graffiti-map-wrap:fullscreen { width: 100vw; height: 100vh; min-height: 100vh; border: 0; border-radius: 0; }
+body #view-graffiti .graffiti-map-wrap:fullscreen .graffiti-map { width: 100vw; height: 100vh; }
+body[data-theme="dark"] .graffiti-mark { border-color: #675a32; background: linear-gradient(145deg, #493e21, #332c1a); color: #f0d56a; box-shadow: none; }
+body[data-theme="dark"] .graffiti-query { border-color: #3a3b36; background: #202327; }
+body[data-theme="dark"] .graffiti-result { border-color: #3a3b36; background: #202327; }
+body[data-theme="dark"] .graffiti-query button { color: #2c260f; }
+@media (max-width: 760px) {
+  body #view-graffiti:not(.hidden) { gap: 9px; padding: 10px; }
+  body .graffiti-heading { align-items: flex-start; }
+  body .graffiti-brand { flex-wrap: wrap; gap: 8px; }
+  body .graffiti-mark { width: 36px; height: 36px; border-radius: 11px; font-size: 20px; }
+  body .graffiti-status { flex-basis: 100%; max-width: 100%; margin-left: 44px; margin-top: -6px; }
+  body .graffiti-actions { gap: 5px; }
+  body .graffiti-actions button { padding: 7px 9px; font-size: 11px; }
+  body .graffiti-actions button span { display: none; }
+  body .graffiti-query { max-width: none; }
+  body .graffiti-help { font-size: 9px; }
+}
+@media (max-width: 420px) {
+  body .graffiti-help { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { body .graffiti-loader { animation-duration: 2s; } }

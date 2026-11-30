@@ -1,0 +1,44 @@
+/* Vista «Hermes»: Hermes Agent integrado en Matick Studio LM. */
+body #view-hermes:not(.hidden) { display: flex; flex-direction: column; gap: 12px; min-height: 0; height: 100%; padding: 8px 4px 12px; }
+body .hm-cabeza { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; justify-content: space-between; }
+body .hm-cabeza h2 { margin: 0 0 4px; font-size: 1.35rem; }
+body .hm-cabeza p { margin: 0; color: var(--muted); font-size: 13px; max-width: 600px; }
+body .hm-controles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; max-width: 100%; }
+body .hm-controles > * { flex: 0 0 auto; min-width: 0; }
+body .hm-controles select { max-width: min(260px, 100%); height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel, #fff); color: var(--text); font: inherit; font-size: 12.5px; }
+body .hm-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 12.5px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+body .hm-chip[data-estado="listo"] { color: #0f6b63; border-color: #6bc4b8; background: rgba(18, 160, 145, .11); }
+body .hm-chip[data-estado="trabajando"] { color: #9a6b00; border-color: #f0c24a; background: rgba(255, 196, 36, .14); }
+body .hm-chip[data-estado="apagado"] { color: var(--muted); }
+body .hm-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+body .hm-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line2, var(--line)); background: var(--surface2, #faf7ef); color: var(--text2, var(--text)); font-size: 11.5px; }
+body .hm-lista { flex: 1 1 auto; min-height: 200px; overflow-y: auto; display: flex; flex-direction: column; padding-right: 4px; }
+body .hm-lista .message { max-width: min(88%, 880px); }
+body .hm-lista .message.user { align-self: flex-end; }
+body .hm-lista .message.assistant { align-self: flex-start; }
+body .hm-pensando { opacity: .82; font-style: italic; }
+body .hm-pasos { margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line2, var(--line)); background: color-mix(in srgb, var(--surface2, #faf7ef) 70%, transparent); font-size: 12px; }
+body .hm-pasos summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+body .hm-paso { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; border-top: 1px dashed var(--line2, var(--line)); overflow-wrap: anywhere; }
+body .hm-paso:first-of-type { margin-top: 5px; }
+body .hm-paso code { font-size: 11.5px; padding: 1px 6px; border-radius: 6px; background: var(--surface, #fff); border: 1px solid var(--line2, var(--line)); flex: none; }
+body .hm-paso-res { color: var(--muted); font-size: 11.5px; }
+body .hm-escribir { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+body .hm-escribir textarea { flex: 1 1 220px; min-width: 0; min-height: 44px; max-height: 180px; resize: vertical; padding: 11px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel, #fff); color: var(--text); font: inherit; }
+body .hm-escribir button { flex: 0 0 auto; height: 44px; }
+body .hm-adjuntar { flex: 0 0 auto; width: 44px; height: 44px; padding: 0; font-size: 19px; }
+body .hm-adjuntos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+body .hm-adjuntos[hidden] { display: none; }
+body .hm-adjunto { position: relative; width: 72px; height: 72px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); flex: 0 0 auto; }
+body .hm-adjunto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body .hm-quitar { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 999px; border: 0; background: rgba(0, 0, 0, .62); color: #fff; font-size: 14px; line-height: 22px; cursor: pointer; }
+body .hm-fotos { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+body .hm-fotos img { width: 140px; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); display: block; }
+body[data-theme="dark"] .hm-escribir textarea, body[data-theme="dark"] .hm-controles select { background: #1d1b16; }
+body[data-theme="dark"] .hm-pill { background: #26231b; }
+@media (max-width: 520px) {
+  body .hm-cabeza, body .hm-controles { justify-content: center; }
+  body .hm-escribir button { flex: 1 1 100%; }
+  body .hm-escribir .hm-adjuntar { flex: 0 0 44px; }
+  body .hm-escribir textarea { flex-basis: calc(100% - 52px); }
+}

@@ -1,0 +1,59 @@
+/* Consola integrada de Matick Studio LM (página aislada /app/consola dentro de un iframe). */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column; min-width: 0;
+  background: #0f1115; color: #e6e6e6;
+  font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+}
+.cs-barra {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 6px 8px; background: #171a21; border-bottom: 1px solid #262a33;
+}
+.cs-pestanas { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 260px; min-width: 0; }
+.cs-nuevas { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.cs-pestana {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 220px; min-width: 0;
+  padding: 4px 6px 4px 10px; border: 1px solid #2c313c; border-radius: 6px;
+  background: #1d2129; color: #c9ccd3; cursor: pointer; font: inherit;
+}
+.cs-pestana[aria-selected="true"] { background: #262c38; border-color: #c8643e; color: #fff; }
+.cs-pestana .cs-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-pestana.cs-muerta .cs-nombre { color: #8a8f99; text-decoration: line-through; }
+.cs-cerrar {
+  flex: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 4px;
+  background: transparent; color: inherit; cursor: pointer; font: 14px/20px sans-serif;
+}
+.cs-cerrar:hover { background: #3a404d; }
+.cs-nueva {
+  padding: 5px 10px; border: 1px solid #2f3541; border-radius: 6px;
+  background: #1d2129; color: #e6e6e6; cursor: pointer; font: inherit; white-space: nowrap;
+}
+.cs-nueva:hover { background: #262c38; }
+.cs-nueva:disabled { opacity: .5; cursor: default; }
+.cs-matick { border-color: #c8643e; color: #ffd8c8; }
+.cs-ruta {
+  display: flex; align-items: center; gap: 8px; padding: 4px 8px;
+  background: #13161c; border-bottom: 1px solid #262a33;
+}
+.cs-ruta label { color: #9aa0ab; flex: none; }
+.cs-ruta input {
+  flex: 1 1 auto; min-width: 0; padding: 3px 8px; border: 1px solid #2c313c; border-radius: 5px;
+  background: #0f1115; color: #e6e6e6; font: 12px Consolas, "Cascadia Mono", monospace;
+}
+.cs-terminales { position: relative; flex: 1 1 auto; min-height: 0; }
+.cs-term { position: absolute; inset: 0; padding: 6px 4px 4px 8px; }
+.cs-term[hidden] { display: none; }
+.cs-vacio {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 16px; color: #8a8f99; text-align: center;
+}
+.cs-estado {
+  margin: 0; padding: 3px 8px; min-height: 20px; background: #171a21; border-top: 1px solid #262a33;
+  color: #9aa0ab; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .cs-nuevas { width: 100%; }
+  .cs-pestana { max-width: 150px; }
+}

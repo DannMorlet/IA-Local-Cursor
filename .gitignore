@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*credentials*
+*secrets*
+
+# Models, datasets and user state
+*.gguf
+*.litertlm
+*.onnx
+*.safetensors
+*.pt
+*.pth
+*.db
+*.sqlite
+*.sqlite3
+models/
+modelos/
+data/
+datos/
+
+# Runtime and generated files
+node_modules/
+.dist/
+build/
+dist/
+logs/
+backups/
+*.log
+*.exe
+*.dll
+*.pyd
+*.zip
+*.apk

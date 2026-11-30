@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matick 3D Engine · Videojuego</title>
+<link rel="icon" type="image/png" href="/app/matick-logo.png">
+<link rel="stylesheet" href="/app/juegos-player.css?v=20261127-fc1">
+</head>
+<body class="jg-body">
+<div id="jg-canvas-wrap" class="jg-canvas-wrap" aria-label="Escena 3D jugable"></div>
+
+<!-- Visor óptico real (Punto Rojo / Holográfica / Mira 6x) -->
+<div id="jg-scope-overlay" class="jg-scope-overlay" data-scope="holo" hidden aria-hidden="true">
+  <div class="jg-scope-ring">
+    <div class="jg-scope-h"></div>
+    <div class="jg-scope-v"></div>
+    <div class="jg-scope-dot"></div>
+    <span id="jg-scope-zoom-tag" class="jg-scope-zoom-tag">6x</span>
+  </div>
+</div>
+
+<!-- Viñeta de daño / Zona Azul -->
+<div id="jg-damage-flash" class="jg-damage-flash" hidden aria-hidden="true"></div>
+
+<!-- Pantalla de título cinematográfica -->
+<section id="jg-title-screen" class="jg-overlay jg-title-screen" aria-label="Pantalla de título">
+  <div class="jg-title-backdrop"></div>
+  <div class="jg-title-content">
+    <span id="jg-title-genre" class="jg-kicker">MATICK STUDIO LM · MOTOR 3D</span>
+    <h1 id="jg-title-main" class="jg-title-logo">CARGANDO VIDEOJUEGO…</h1>
+    <p id="jg-title-sub" class="jg-title-sub">Preparando modelos 3D de Blender, banda sonora y voces neuronales…</p>
+    <div id="jg-title-badges" class="jg-badges"></div>
+    <div class="jg-title-actions">
+      <button type="button" id="jg-btn-iniciar" class="jg-btn-hero" disabled>INICIAR</button>
+      <button type="button" id="jg-btn-controles-toggle" class="jg-btn-ghost">CONTROLES</button>
+      <button type="button" id="jg-btn-volver" class="jg-btn-ghost">← VOLVER A MATICK</button>
+    </div>
+    <div id="jg-controls-box" class="jg-controls-box" hidden>
+      <div class="jg-ctrl-tabs">
+        <span class="jg-ctrl-section-title">🎮 CONTROL XBOX SERIES X (100% NATIVO · PALANCAS, GATILLOS, D-PAD Y VIBRACIÓN)</span>
+      </div>
+      <div class="jg-ctrl-grid">
+        <div><strong>Mover / Sprint / Auto</strong><span>LS · Click LS (x2 Auto)</span></div>
+        <div><strong>Cámara / 3ª↔1ª (PPP)</strong><span>RS · Click RS</span></div>
+        <div><strong>Apuntar / Disparar</strong><span>LT (Aim Assist) · RT</span></div>
+        <div><strong>Saltar / Agachar·Tumbar</strong><span>A · B (toque / mantener)</span></div>
+        <div><strong>Interactuar / Recargar</strong><span>X (Saquear·Portal·Hablar)</span></div>
+        <div><strong>Cambiar Arma / Linterna</strong><span>Y (ACE32↔UZI / Magia)</span></div>
+        <div><strong>Mira / Peek Izq·Der</strong><span>LB (Mira) · LT+LB/RB (Peek)</span></div>
+        <div><strong>Granadas Frag / Humo</strong><span>RB (toque/mant.) · D-Pad →/←</span></div>
+        <div><strong>Botiquín / Bebida Boost</strong><span>D-Pad ↑ · D-Pad ↓</span></div>
+        <div><strong>IA Juega / Botín / Pausa</strong><span>View (Ventanas) · Menu (≡)</span></div>
+      </div>
+      <div class="jg-ctrl-tabs jg-ctrl-tabs-pc">
+        <span class="jg-ctrl-section-title">⌨️ TECLADO Y MOUSE (PC)</span>
+      </div>
+      <div class="jg-ctrl-grid">
+        <div><strong>Mover / Correr / Saltar</strong><span>WASD · Shift · Espacio · = Auto</span></div>
+        <div><strong>Disparar / Apuntar / Mira</strong><span>Clic Izq · Der · [M] 1x·Holo·6x</span></div>
+        <div><strong>Armas / Agachar·Tumbar</strong><span>[1]/[2] · [C] · [Z] · [Q/E] Peek</span></div>
+        <div><strong>Curar / Granadas / Caballo</strong><span>[5]/[6] · [G]/[H] · [F] · [Tab/E]</span></div>
+        <div><strong>IA Juega / PPP / Pausa</strong><span>[B] IA · [V] PPP · [Esc]</span></div>
+      </div>
+    </div>
+    <p class="jg-copyright">CREADO LOCALMENTE EN MATICK STUDIO LM · THREE.JS + BLENDER 5.3 + FREECAD 1.1.4 + MÚSICA IA + VOZ NEURAL + IA TÁCTICA</p>
+  </div>
+</section>
+
+<!-- Pantalla de carga narrativa con voz -->
+<section id="jg-loading-screen" class="jg-overlay jg-loading-screen" hidden aria-label="Cargando partida">
+  <div class="jg-loading-story">
+    <div id="jg-story-text" class="jg-story-text"></div>
+    <div class="jg-loading-footer">
+      <div class="jg-load-status">
+        <span id="jg-load-label">CARGA</span>
+        <strong id="jg-load-pct">0%</strong>
+      </div>
+      <div class="jg-load-track"><div id="jg-load-bar" class="jg-load-bar"></div></div>
+      <button type="button" id="jg-btn-entrar-ahora" class="jg-btn-hero jg-btn-sm" hidden>ENTRAR AL MUNDO ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- HUD en vivo durante el juego -->
+<div id="jg-hud" class="jg-hud" hidden>
+  <!-- Barra superior -->
+  <div class="jg-hud-top">
+    <div class="jg-hud-top-left">
+      <div id="jg-live-voice-tag" class="jg-voice-tag" hidden>Escuchando…</div>
+      <!-- Caja de misión clásica (RE2 / Skyrim / Sci-Fi / Aventura) -->
+      <div id="jg-quest-box" class="jg-quest-box">
+        <span class="jg-quest-kicker">OBJETIVO</span>
+        <strong id="jg-quest-text">—</strong>
+        <small id="jg-quest-count">0 / 3 reliquias</small>
+      </div>
+      <!-- Panel superior izquierdo estilo PUBG Mobile (Minimapa + Vivos/Bajas + Escuadra) -->
+      <div id="jg-br-top-left" class="jg-br-top-left" hidden>
+        <div class="jg-minimap-card">
+          <canvas id="jg-minimap" class="jg-minimap" width="152" height="152" aria-label="Minimapa táctico"></canvas>
+          <div class="jg-minimap-foot">
+            <span id="jg-zone-timer" class="jg-zone-timer">Zona 1 · 120s</span>
+            <span id="jg-zone-dist" class="jg-zone-dist">Segura</span>
+          </div>
+        </div>
+        <div class="jg-br-side-col">
+          <div class="jg-br-counters">
+            <div class="jg-br-stat"><span>Vivos</span><strong id="jg-br-alive">22</strong></div>
+            <div class="jg-br-stat is-kills"><span>Eliminaciones</span><strong id="jg-br-kills">0</strong></div>
+          </div>
+          <div id="jg-squad-panel" class="jg-squad-panel" aria-label="Escuadra"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="jg-hud-top-center">
+      <div id="jg-compass-wrap" class="jg-compass-wrap" aria-label="Brújula">
+        <div class="jg-compass-frame">
+          <div id="jg-compass-strip" class="jg-compass-strip"></div>
+          <div class="jg-compass-center" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div id="jg-killfeed" class="jg-killfeed" aria-live="polite" hidden></div>
+      <div id="jg-ace-banner" class="jg-ace-banner" hidden>★ ¡Te convertiste en el nuevo Eliminador As! ★</div>
+    </div>
+
+    <div class="jg-hud-top-right">
+      <span id="jg-xbox-badge" class="jg-xbox-badge" data-connected="0" title="Conecta tu Control de Xbox Series X por USB-C o Bluetooth y pulsa cualquier botón">🎮 Xbox</span>
+      <button type="button" id="jg-btn-ai" class="jg-hud-btn jg-btn-ai" aria-pressed="false" title="Activar o desactivar IA jugadora táctica en vivo (B / View)">🤖 IA Juega [B]</button>
+      <span id="jg-ai-status" class="jg-ai-status" hidden>🤖 IA lista</span>
+      <span id="jg-fps-chip" class="jg-hud-pill">60 FPS</span>
+      <button type="button" id="jg-btn-cam" class="jg-hud-btn" title="Cambiar 3ª / 1ª Persona PPP (V)">👁 PPP</button>
+      <button type="button" id="jg-btn-mute" class="jg-hud-btn" title="Silenciar o activar audio">🔊</button>
+      <button type="button" id="jg-btn-pausa" class="jg-hud-btn" title="Pausa (Esc)">⏸</button>
+    </div>
+  </div>
+
+  <!-- Mira central y aviso de interacción -->
+  <div id="jg-crosshair" class="jg-crosshair" aria-hidden="true"></div>
+  <div id="jg-interact-prompt" class="jg-interact-prompt" hidden>
+    <span id="jg-interact-key" class="jg-key-badge">E / A</span>
+    <span id="jg-interact-label">Hablar</span>
+  </div>
+
+  <!-- Subtítulos de voz / narración -->
+  <div id="jg-subtitle-bar" class="jg-subtitle-bar" hidden aria-live="polite"></div>
+
+  <!-- Notificación flotante -->
+  <div id="jg-toast" class="jg-toast" hidden role="status"></div>
+
+  <!-- HUD inferior -->
+  <div class="jg-hud-bottom">
+    <!-- Barras estilo Skyrim / RPG -->
+    <div id="jg-hud-rpg" class="jg-rpg-bars">
+      <div class="jg-bar-group jg-bar-magicka">
+        <span class="jg-bar-label">MAGIA</span>
+        <div class="jg-bar-track"><div id="jg-fill-mp" class="jg-bar-fill"></div></div>
+      </div>
+      <div class="jg-bar-group jg-bar-hp">
+        <span class="jg-bar-label">SALUD</span>
+        <div class="jg-bar-track"><div id="jg-fill-hp" class="jg-bar-fill"></div></div>
+      </div>
+      <div class="jg-bar-group jg-bar-stamina">
+        <span class="jg-bar-label">AGUANTE</span>
+        <div class="jg-bar-track"><div id="jg-fill-sp" class="jg-bar-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- HUD estilo Survival Horror (RE2) -->
+    <div id="jg-hud-horror" class="jg-horror-bars" hidden>
+      <div class="jg-ecg-card" id="jg-ecg-card" data-estado="bien">
+        <span class="jg-ecg-tag">ESTADO</span>
+        <strong id="jg-ecg-label">BIEN</strong>
+        <div class="jg-ecg-track"><div id="jg-ecg-fill" class="jg-ecg-fill"></div></div>
+      </div>
+      <div class="jg-weapon-card">
+        <span id="jg-weapon-name" class="jg-ecg-tag">PISTOLA TÁCTICA</span>
+        <strong id="jg-ammo-val">12 / 48</strong>
+        <small id="jg-tool-hint">[F] Linterna · [R] Recargar/Curar</small>
+      </div>
+    </div>
+
+    <!-- HUD estilo Battle Royale (PUBG Mobile) -->
+    <div id="jg-hud-br" class="jg-br-bottom" hidden>
+      <div class="jg-br-left-cluster">
+        <div id="jg-speedo" class="jg-speedo" hidden>
+          <strong id="jg-speedo-val">0</strong>
+          <span>km/h · Caballo Espectral [F] Salir</span>
+        </div>
+        <div class="jg-gear-row" aria-label="Armadura y postura">
+          <span id="jg-gear-helmet" class="jg-gear-chip">🪖 Niv.1</span>
+          <span id="jg-gear-vest" class="jg-gear-chip">🦺 Niv.1</span>
+          <span id="jg-gear-bag" class="jg-gear-chip">🎒 Niv.1</span>
+          <span id="jg-stance-chip" class="jg-gear-chip is-stance">De pie</span>
+        </div>
+      </div>
+
+      <div class="jg-br-center-cluster">
+        <div class="jg-br-consumables">
+          <button type="button" id="jg-use-medkit" class="jg-br-mini-btn" title="Botiquín (5)">✚ <span id="jg-cnt-medkit">2</span></button>
+          <button type="button" id="jg-use-drink" class="jg-br-mini-btn" title="Bebida Energética (6)">⚡ <span id="jg-cnt-drink">2</span></button>
+          <button type="button" id="jg-use-frag" class="jg-br-mini-btn" title="Granada Frag (G)">💣 <span id="jg-cnt-frag">2</span></button>
+          <button type="button" id="jg-use-smoke" class="jg-br-mini-btn" title="Granada de Humo (H)">💨 <span id="jg-cnt-smoke">3</span></button>
+          <button type="button" id="jg-btn-scope" class="jg-br-mini-btn is-scope" title="Cambiar Mira (M)">🎯 Holo [M]</button>
+          <button type="button" id="jg-btn-mount" class="jg-br-mini-btn is-mount" hidden title="Montar o bajar del Caballo Espectral (F)">🐴 Montar [F]</button>
+        </div>
+        <div class="jg-br-vitals">
+          <div class="jg-br-boost-track" title="Energía / Boost"><div id="jg-br-boost-fill" class="jg-br-boost-fill"></div></div>
+          <div class="jg-br-hp-track" title="Salud"><div id="jg-br-hp-fill" class="jg-br-hp-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="jg-br-weapons">
+        <button type="button" id="jg-slot-1" class="jg-br-slot" data-active="1">
+          <span class="jg-slot-key">1 · AUTO</span>
+          <strong id="jg-slot-1-name">ACE32</strong>
+          <small id="jg-slot-1-ammo">35 / 210</small>
+        </button>
+        <button type="button" id="jg-slot-2" class="jg-br-slot" data-active="0">
+          <span class="jg-slot-key">2 · AUTO</span>
+          <strong id="jg-slot-2-name">UZI</strong>
+          <small id="jg-slot-2-ammo">32 / 180</small>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal interactivo de Caja de Botín (estilo PUBG Mobile) -->
+<section id="jg-loot-modal" class="jg-overlay jg-modal-soft" hidden aria-label="Caja de botín">
+  <div class="jg-loot-card">
+    <div class="jg-loot-head">
+      <div>
+        <span class="jg-kicker">CAJA DE BOTÍN</span>
+        <h2 id="jg-loot-title">Caja de Suministros</h2>
+      </div>
+      <div class="jg-loot-head-actions">
+        <button type="button" id="jg-loot-all" class="jg-btn-hero jg-btn-sm">Recoger todo [E / X]</button>
+        <button type="button" id="jg-loot-close" class="jg-hud-btn">✕ Cerrar [Tab / B]</button>
+      </div>
+    </div>
+    <div id="jg-loot-grid" class="jg-loot-grid"></div>
+  </div>
+</section>
+
+<!-- Diálogo interactivo con NPC IA (estilo Skyrim + Mantella / Escuadra) -->
+<section id="jg-npc-dialog" class="jg-npc-dialog" hidden aria-label="Conversación con personaje IA">
+  <div class="jg-npc-card">
+    <div class="jg-npc-head">
+      <div>
+        <strong id="jg-npc-name">NPC</strong>
+        <small id="jg-npc-role">Habitante</small>
+      </div>
+      <div class="jg-npc-head-actions">
+        <span id="jg-npc-motor" class="jg-hud-pill">IA + Voz</span>
+        <button type="button" id="jg-npc-refresh" class="jg-hud-btn" title="Pedir otra frase 100% nueva a la IA de Matick">✨ Otra frase IA</button>
+        <button type="button" id="jg-npc-close" class="jg-hud-btn">✕ Cerrar (Esc)</button>
+      </div>
+    </div>
+    <div id="jg-npc-log" class="jg-npc-log" aria-live="polite"></div>
+    <div id="jg-npc-choices" class="jg-npc-choices"></div>
+    <form id="jg-npc-form" class="jg-npc-form">
+      <button type="button" id="jg-npc-mic" class="jg-hud-btn" title="Hablar por micrófono (Y en Xbox)">🎙 Voz [Y]</button>
+      <input id="jg-npc-input" type="text" maxlength="320" placeholder="Escribe o háblale al personaje…" autocomplete="off">
+      <button type="submit" id="jg-npc-send" class="jg-btn-hero jg-btn-sm">Responder</button>
+    </form>
+  </div>
+</section>
+
+<!-- Visor de nota de lore -->
+<section id="jg-note-modal" class="jg-overlay jg-modal-soft" hidden aria-label="Documento del mundo">
+  <div class="jg-note-card">
+    <span class="jg-kicker">DOCUMENTO ENCONTRADO</span>
+    <h2 id="jg-note-title">Nota</h2>
+    <p id="jg-note-body"></p>
+    <button type="button" id="jg-note-close" class="jg-btn-hero jg-btn-sm">Continuar</button>
+  </div>
+</section>
+
+<!-- Menú de pausa / victoria / derrota -->
+<section id="jg-end-overlay" class="jg-overlay jg-modal-soft" hidden aria-label="Estado de partida">
+  <div class="jg-note-card jg-end-card">
+    <span id="jg-end-kicker" class="jg-kicker">PAUSA</span>
+    <h2 id="jg-end-title">En pausa</h2>
+    <p id="jg-end-body">Haz clic en Reanudar para seguir jugando.</p>
+    <div class="jg-end-actions">
+      <button type="button" id="jg-end-primary" class="jg-btn-hero jg-btn-sm">Reanudar</button>
+      <button type="button" id="jg-end-restart" class="jg-btn-ghost">Reiniciar partida</button>
+      <button type="button" id="jg-end-exit" class="jg-btn-ghost">Salir al menú</button>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="/app/juegos-engine-3d.js?v=20261127-fc1"></script>
+</body>
+</html>

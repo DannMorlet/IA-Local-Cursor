@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa 3D del cuarto · Matick</title>
+<link rel="icon" type="image/png" href="/app/matick-logo.png">
+<link rel="stylesheet" href="/app/camara.css?v=20261115-vivo1">
+<link rel="stylesheet" href="/app/camara-3d.css?v=20261116-mapa1">
+</head>
+<body>
+<main class="cam">
+  <header class="cam-cabeza">
+    <h1>🧭 Mapa 360° del cuarto</h1>
+    <span id="estado" class="cam-estado">Cargando…</span>
+  </header>
+  <nav class="cam-controles" aria-label="Vista">
+    <button type="button" id="ver-360" aria-pressed="true">🔄 Vista 360°</button>
+    <button type="button" id="ver-plano" aria-pressed="false">🗺 Plano desde arriba</button>
+    <button type="button" id="nuevo" class="cam-alt">📹 Mapear de nuevo</button>
+    <select id="mapas" aria-label="Mapas guardados"></select>
+  </nav>
+  <div class="m3d-marco" id="marco">
+    <canvas id="lienzo" aria-label="Panorama del cuarto: arrastra para mirar alrededor"></canvas>
+    <img id="plano" alt="Plano del cuarto visto desde arriba" hidden>
+    <p id="vacio" class="cam-aviso" hidden>Aún no hay mapas. Pídele a Mini Clare «mapea todo mi cuarto en 3D» o usa 📹 Mapear de nuevo.</p>
+  </div>
+  <nav class="cam-controles" aria-label="Mirar">
+    <button type="button" id="izq">◀</button>
+    <button type="button" id="alejar">− Alejar</button>
+    <button type="button" id="acercar">+ Acercar</button>
+    <button type="button" id="der">▶</button>
+  </nav>
+  <p id="objetos" class="cam-nota"></p>
+  <p class="cam-nota">Arrastra con el mouse para mirar alrededor y usa la rueda para acercar. Es una vista 360° desde donde está la cámara: no mide distancias reales.</p>
+</main>
+<script src="/app/camara-3d.js?v=20261116-mapa1"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+/* Vista «OpenJarvis» (chat local con OpenJarvis). Mismas burbujas .message que el chat de Matick. */
+body #view-openjarvis:not(.hidden) { display: flex; flex-direction: column; gap: 12px; min-height: 0; height: 100%; padding: 8px 4px 12px; }
+body .oj-cabeza { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; justify-content: space-between; }
+body .oj-cabeza h2 { margin: 0 0 4px; font-size: 1.35rem; }
+body .oj-cabeza p { margin: 0; color: var(--muted); font-size: 13px; max-width: 560px; }
+body .oj-controles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; max-width: 100%; }
+body .oj-controles > * { flex: 0 0 auto; min-width: 0; }
+body .oj-controles > .oj-chip { flex: 0 1 auto; }
+body .oj-controles select { max-width: min(280px, 100%); height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel, #fff); color: var(--text); }
+body .oj-gpu { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); padding: 0 4px; }
+body .oj-chip { display: inline-block; line-height: 28px; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 12.5px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+body .oj-chip[data-estado="listo"] { color: #237a3b; border-color: #8fd0a0; background: rgba(60, 180, 90, .10); }
+body .oj-chip[data-estado="cargando"] { color: #9a6b00; border-color: #f0c24a; background: rgba(255, 196, 36, .12); }
+body .oj-chip[data-estado="apagado"] { color: var(--muted); }
+body .oj-lista { flex: 1 1 auto; min-height: 200px; overflow-y: auto; display: flex; flex-direction: column; padding-right: 4px; }
+body .oj-lista .message { max-width: min(85%, 860px); }
+body .oj-lista .message.user { align-self: flex-end; }
+body .oj-lista .message.assistant { align-self: flex-start; }
+body .oj-lista .oj-pensando { opacity: .7; font-style: italic; }
+body .oj-escribir { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+body .oj-escribir textarea { flex: 1 1 220px; min-width: 0; min-height: 44px; max-height: 180px; resize: vertical; padding: 11px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel, #fff); color: var(--text); font: inherit; }
+body[data-theme="dark"] .oj-escribir textarea, body[data-theme="dark"] .oj-controles select { background: #1d1b16; }
+body .oj-escribir button { flex: 0 0 auto; height: 44px; }
+@media (max-width: 520px) {
+  body .oj-cabeza, body .oj-controles { justify-content: center; }
+  body .oj-escribir button { flex: 1 1 100%; }
+}
+
+/* Imágenes (2026-11-16): botón 🖼, Ctrl+V, arrastrar, miniaturas antes de enviar y dentro de la burbuja */
+body .oj-adjuntar { flex: 0 0 auto; width: 44px; height: 44px; padding: 0; font-size: 19px; }
+body .oj-escribir.oj-soltar textarea { border-color: var(--gold2, #e0a800); box-shadow: 0 0 0 3px rgba(255, 196, 36, .25); }
+body .oj-adjuntos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+body .oj-adjuntos[hidden] { display: none; }
+body .oj-adjuntos[data-aviso]:not([data-aviso=""])::after { content: attr(data-aviso); flex: 1 1 220px; font-size: 12.5px; color: #9a4b00; }
+body .oj-adjunto { position: relative; width: 72px; height: 72px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); flex: 0 0 auto; }
+body .oj-adjunto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body .oj-quitar { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 999px; border: 0; background: rgba(0, 0, 0, .62); color: #fff; font-size: 14px; line-height: 22px; cursor: pointer; }
+body .oj-fotos { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+body .oj-fotos img { width: 140px; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); display: block; }
+body .oj-via { display: block; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+@media (max-width: 520px) { body .oj-escribir .oj-adjuntar { flex: 0 0 44px; } body .oj-escribir textarea { flex-basis: calc(100% - 52px); } }

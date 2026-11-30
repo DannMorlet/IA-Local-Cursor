@@ -1,0 +1,24 @@
+"""Ejecutado por FreeCADCmd; solo interpreta piezas previamente validadas."""
+import json
+import os
+import FreeCAD as App
+import Part
+
+with open(os.environ["MATICK_CAD_SPEC"], "r", encoding="utf-8") as source:
+    spec = json.load(source)
+doc = App.newDocument("Matick")
+for i, piece in enumerate(spec["piezas"]):
+    x, y, z = piece["posicion"]
+    if piece["forma"] == "caja":
+        ancho, fondo, alto = piece["medidas"]
+        shape = Part.makeBox(ancho, fondo, alto, App.Vector(x, y, z))
+    else:
+        radio, alto = piece["medidas"]
+        shape = Part.makeCylinder(radio, alto, App.Vector(x, y, z))
+    obj = doc.addObject("Part::Feature", "Pieza%d" % (i + 1))
+    obj.Label = piece["nombre"]
+    obj.Shape = shape
+doc.recompute()
+doc.saveAs(os.environ["MATICK_CAD_ARCHIVO"])
+Part.export(doc.Objects, os.environ["MATICK_CAD_STEP"])
+App.closeDocument(doc.Name)

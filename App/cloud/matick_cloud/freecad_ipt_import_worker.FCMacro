@@ -1,0 +1,280 @@
+"""Import Autodesk Inventor part files into FreeCAD and report measured geometry."""
+import ast
+import json
+import math
+import os
+import sys
+import traceback
+import types
+
+
+request_path = os.environ.get("MATICK_IPT_REQUEST", "")
+result_path = os.environ.get("MATICK_IPT_RESULT", "")
+log_path = os.environ.get("MATICK_IPT_LOG", "")
+
+
+def _trace(message):
+    if log_path:
+        with open(log_path, "a", encoding="utf-8") as target:
+            target.write(message + "\n")
+            target.flush()
+
+
+_trace("Macro started")
+import FreeCAD as App
+_trace("FreeCAD imported")
+import Part
+_trace("Part imported")
+gui_app = None
+try:
+    import FreeCADGui as gui_app
+    try:
+        gui_app.getMainWindow().hide()
+    except (AttributeError, RuntimeError):
+        _trace("Could not hide the FreeCAD main window")
+    _trace("FreeCAD GUI module loaded")
+except (ImportError, RuntimeError) as exc:
+    _trace("FreeCAD GUI unavailable: " + str(exc))
+    gui_app = None
+    import types
+    gui = types.ModuleType("FreeCADGui")
+    active_view = types.SimpleNamespace(getActiveObject=lambda _kind: None)
+    gui.ActiveDocument = types.SimpleNamespace(ActiveView=active_view)
+    gui.Selection = types.SimpleNamespace(getSelection=lambda: [], getSelectionEx=lambda *_args: [])
+    gui.SendMsgToActiveView = lambda *_args: None
+    sys.modules["FreeCADGui"] = gui
+    import_gui = types.ModuleType("ImportGui")
+    import_gui.insert = lambda *_args, **_kwargs: (_ for _ in ()).throw(
+        RuntimeError("The IPT importer attempted to use the GUI-only STEP route")
+    )
+    sys.modules["ImportGui"] = import_gui
+
+
+_BINOPS = {
+    ast.Add: lambda a, b: a + b,
+    ast.Sub: lambda a, b: a - b,
+    ast.Mult: lambda a, b: a * b,
+    ast.Div: lambda a, b: a / b,
+    ast.Pow: lambda a, b: a ** b,
+}
+_UNARYOPS = {ast.UAdd: lambda x: x, ast.USub: lambda x: -x}
+_FUNCTIONS = {
+    name: getattr(math, name)
+    for name in (
+        "acos", "acosh", "asin", "asinh", "atan", "atan2", "atanh", "ceil", "cos", "cosh",
+        "degrees", "exp", "fabs", "floor", "fmod", "hypot", "log", "log10", "log2",
+        "radians", "sin", "sinh", "sqrt", "tan", "tanh",
+    )
+}
+_FUNCTIONS.update({"abs": abs, "max": max, "min": min})
+_CONSTANTS = {"e": math.e, "pi": math.pi}
+
+
+def _checked_number(value):
+    if type(value) not in (int, float) or not math.isfinite(value) or abs(value) > 1e100:
+        raise ValueError("ACIS expression produced an unsafe numeric value")
+    return value
+
+
+def _eval_arithmetic(node, parameter, depth=0):
+    if depth > 64:
+        raise ValueError("ACIS expression is too deeply nested")
+    if isinstance(node, ast.Expression):
+        return _eval_arithmetic(node.body, parameter, depth + 1)
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+        value = _checked_number(node.value)
+    elif isinstance(node, ast.Name):
+        if node.id == "X":
+            value = parameter
+        elif node.id in _CONSTANTS:
+            value = _CONSTANTS[node.id]
+        else:
+            raise ValueError("Unsupported ACIS expression name")
+    elif isinstance(node, ast.UnaryOp) and type(node.op) in _UNARYOPS:
+        value = _UNARYOPS[type(node.op)](_eval_arithmetic(node.operand, parameter, depth + 1))
+    elif isinstance(node, ast.BinOp) and type(node.op) in _BINOPS:
+        left = _eval_arithmetic(node.left, parameter, depth + 1)
+        right = _eval_arithmetic(node.right, parameter, depth + 1)
+        if isinstance(node.op, ast.Pow) and abs(right) > 32:
+            raise ValueError("ACIS exponent exceeds the safe limit")
+        value = _BINOPS[type(node.op)](left, right)
+    elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in _FUNCTIONS:
+        if node.keywords:
+            raise ValueError("ACIS keyword arguments are not supported")
+        args = [_eval_arithmetic(arg, parameter, depth + 1) for arg in node.args]
+        value = _FUNCTIONS[node.func.id](*args)
+    else:
+        raise ValueError("Unsupported ACIS expression syntax")
+    return _checked_number(value)
+
+
+def _safe_law_evaluate(law, parameter):
+    expression = str(law.eq)
+    if len(expression) > 1024:
+        raise ValueError("ACIS expression is too long")
+    tree = ast.parse(expression, mode="eval")
+    return _eval_arithmetic(tree, parameter)
+
+
+def _shape_summary(doc):
+    shapes = []
+    for obj in doc.Objects:
+        try:
+            shape = obj.Shape
+            if shape.isNull():
+                continue
+            box = shape.BoundBox
+            if not all(math.isfinite(v) and abs(v) <= 1e9
+                       for v in (box.XMin, box.YMin, box.ZMin, box.XMax, box.YMax, box.ZMax)):
+                continue
+            shapes.append((obj, shape, box))
+        except (AttributeError, RuntimeError, TypeError):
+            continue
+    if not shapes:
+        raise RuntimeError("The IPT importer produced no measurable FreeCAD shapes")
+
+    boxes = [entry[2] for entry in shapes]
+    bounds = {
+        "min": [min(b.XMin for b in boxes), min(b.YMin for b in boxes), min(b.ZMin for b in boxes)],
+        "max": [max(b.XMax for b in boxes), max(b.YMax for b in boxes), max(b.ZMax for b in boxes)],
+    }
+    surfaces = {}
+    circle_edges = []
+    circle_edges_total = 0
+    for _, shape, _ in shapes:
+        for face in shape.Faces:
+            surface_name = type(face.Surface).__name__
+            surfaces[surface_name] = surfaces.get(surface_name, 0) + 1
+        for edge in shape.Edges:
+            curve = edge.Curve
+            if type(curve).__name__ != "Circle":
+                continue
+            circle_edges_total += 1
+            if len(circle_edges) < 40:
+                center = curve.Center
+                circle_edges.append({
+                    "center_mm": [round(center.x, 3), round(center.y, 3), round(center.z, 3)],
+                    "radius_mm": round(curve.Radius, 3),
+                })
+    return shapes, {
+        "bbox_mm": {
+            "x": bounds["max"][0] - bounds["min"][0],
+            "y": bounds["max"][1] - bounds["min"][1],
+            "z": bounds["max"][2] - bounds["min"][2],
+        },
+        "objects_with_shape": len(shapes),
+        "solids": sum(len(shape.Solids) for _, shape, _ in shapes),
+        "faces": sum(len(shape.Faces) for _, shape, _ in shapes),
+        "edges": sum(len(shape.Edges) for _, shape, _ in shapes),
+        "surface_types": surfaces,
+        "circular_edges_total": circle_edges_total,
+        "circular_edges": circle_edges,
+        "all_shapes_valid": all(shape.isValid() for _, shape, _ in shapes),
+    }
+
+
+def _process_item(item, importer, importer_utils, acis, importer_classes):
+    doc = None
+    try:
+        source = os.path.abspath(item["source"])
+        _trace("Opening " + os.path.basename(source))
+        if os.path.splitext(source)[1].lower() != ".ipt":
+            raise ValueError("Only .ipt part files are supported")
+        importer_utils.setStrategy(importer_utils.STRATEGY_SAT)
+        ole = importer.checkVersion(source)
+        _trace("Inventor version checked")
+        if ole is None or not importer.read(ole):
+            raise RuntimeError("InventorLoader could not read this IPT file")
+        _trace("IPT streams parsed")
+        doc = App.newDocument("InventorPart")
+        _trace("FreeCAD document created")
+        importer.create3dModel(None, doc)
+        _trace("3D model created")
+        doc.recompute()
+        shapes, summary = _shape_summary(doc)
+        _trace("Shape summary calculated")
+        os.makedirs(os.path.dirname(item["fcstd"]), exist_ok=True)
+        doc.saveAs(item["fcstd"])
+        _trace("FCStd saved")
+        Part.export([entry[0] for entry in shapes], item["step"])
+        _trace("STEP exported")
+        summary.update({
+            "attachment_id": item.get("attachment_id", ""),
+            "name": item["name"],
+            "fcstd": item["fcstd"],
+            "step": item["step"],
+            "importer": "InventorLoader",
+        })
+        return summary
+    except Exception as exc:
+        error = traceback.format_exc()
+        _trace("Import failed: " + error[-1200:])
+        return {
+            "attachment_id": item.get("attachment_id", ""),
+            "name": item.get("name", "IPT"),
+            "error": str(exc)[:500],
+            "traceback": error[-2000:],
+        }
+    finally:
+        if doc is not None:
+            App.closeDocument(doc.Name)
+        try:
+            acis.releaseMemory()
+            importer_classes.releaseModel()
+        except (AttributeError, RuntimeError):
+            pass
+
+
+results = []
+try:
+    if not request_path or not result_path:
+        raise RuntimeError("Matick IPT request/result paths are missing")
+    with open(request_path, "r", encoding="utf-8") as source:
+        request = json.load(source)
+    freecad_bin = os.path.dirname(os.path.abspath(sys.executable))
+    freecad_root = os.path.dirname(freecad_bin)
+    for path in (
+        os.path.join(freecad_root, "Mod"),
+        os.path.join(freecad_root, "data", "Mod"),
+        os.path.join(freecad_root, "Ext"),
+        os.path.join(freecad_bin, "Lib", "site-packages"),
+    ):
+        if os.path.isdir(path) and path not in sys.path:
+            sys.path.insert(0, path)
+    _trace("FreeCAD module paths configured")
+    _trace("Console compatibility layer configured")
+    addon = os.path.abspath(request["importer"])
+    sys.path.insert(0, addon)
+    import Acis
+    _trace("ACIS module imported")
+    Acis.Law.evaluate = _safe_law_evaluate
+    import importerClasses
+    import importerUtils
+    import Import_IPT
+    class _NoMessageBox:
+        @staticmethod
+        def critical(*_args):
+            return 0
+    Import_IPT.QMessageBox = _NoMessageBox
+    Import_IPT.chooseImportStrategy = lambda: importerUtils.STRATEGY_SAT
+    _trace("InventorLoader modules imported")
+    importerUtils.setCanImport(True)
+    importer_utils = importerUtils
+    for item in request.get("items", [])[:10]:
+        results.append(_process_item(item, Import_IPT, importer_utils, Acis, importerClasses))
+    if not results:
+        raise ValueError("No IPT files were provided")
+except Exception as exc:
+    _trace("Import failed: " + str(exc))
+    results = [{"error": str(exc)[:500], "traceback": traceback.format_exc()[-2000:]}]
+finally:
+    if result_path:
+        with open(result_path, "w", encoding="utf-8") as target:
+            json.dump({"results": results}, target, ensure_ascii=False)
+    if gui_app is not None:
+        try:
+            for doc in list(App.listDocuments().values()):
+                App.closeDocument(doc.Name)
+            gui_app.getMainWindow().close()
+        except (AttributeError, RuntimeError) as exc:
+            _trace("Could not close the FreeCAD window: " + str(exc))

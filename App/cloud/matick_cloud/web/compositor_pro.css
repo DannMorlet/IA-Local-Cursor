@@ -1,0 +1,727 @@
+/* ==========================================================================
+   Matick Studio LM v2.0 — Compositor Pro (estilo discreto tipo Antigravity)
+   + Tarjetas de adjuntos (incluye audio) + Grabador de voz + Modo Live real
+   ========================================================================== */
+
+/* Reglas de adjuntos movidas desde index.html (CSP estricta sin <style> en línea) */
+.attachment-composer-card{position:relative;flex:0 0 144px;width:144px;padding:5px;border:1px solid #e5d6af;border-radius:12px;background:#fff;box-shadow:0 2px 8px #402a1012}
+.message-attachments{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 2px}
+.message-attachments .attachment-preview{width:min(280px,100%)}
+.attachment-preview{position:relative;display:flex;flex-direction:column;overflow:hidden;border:1px solid #e7dfcd;border-radius:10px;background:#f8f6f0}
+.attachment-preview.attachment-audio{padding:6px 6px 2px;min-width:190px;max-width:290px}
+.attachment-composer-card:has(.attachment-audio){flex:0 0 220px;width:220px}
+.attachment-audio-player{width:100%;height:34px;outline:none}
+.attachment-preview img,.attachment-preview video,.attachment-preview iframe{display:block;width:100%;height:96px;object-fit:cover;border:0;background:#eee}
+.message-attachments .attachment-preview img,.message-attachments .attachment-preview video,.message-attachments .attachment-preview iframe{height:170px}
+.attachment-preview-name{display:block;overflow:hidden;padding:5px 7px;color:#60491e;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.attachment-file-icon{display:grid;height:96px;place-items:center;color:#a54f2e;font-size:24px;font-weight:700}
+.attachment-remove{position:absolute;z-index:2;top:3px;right:3px;width:22px;height:22px;border:0;border-radius:50%;background:#fff;color:#7c391f;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 1px 5px #0002}
+.attachment-uploading{position:absolute;top:8px;left:8px;padding:3px 6px;border-radius:8px;background:#fff9d8;color:#785a0a;font-size:10px}
+.send-stop{width:16px;height:16px;fill:currentColor}
+#chat-attachments,#home-attachments{gap:7px;flex-wrap:wrap}
+
+/* Variables de paleta sobria y profesional (Claro y Oscuro) */
+body{
+  --pro-bg: #ffffff;
+  --pro-surface: #f7f6f2;
+  --pro-hover: #efede6;
+  --pro-active: #e6e3d8;
+  --pro-border: rgba(32, 30, 24, 0.11);
+  --pro-ink: #1d1c19;
+  --pro-muted: #6c685d;
+  --pro-accent: #1d1c19;
+  --pro-accent-ink: #ffffff;
+  --pro-pop-bg: #ffffff;
+  --pro-pop-border: rgba(24, 22, 18, 0.14);
+  --pro-pop-shadow: 0 14px 38px rgba(15, 14, 12, 0.14), 0 2px 6px rgba(15, 14, 12, 0.06);
+  --pro-live-bg: #18181b;
+  --pro-live-ink: #ffffff;
+  --pro-danger: #d94136;
+  --pro-ok: #1d9a5b;
+}
+body[data-theme="dark"]{
+  --pro-bg: #18191d;
+  --pro-surface: #202227;
+  --pro-hover: #2a2d34;
+  --pro-active: #343842;
+  --pro-border: rgba(255, 255, 255, 0.1);
+  --pro-ink: #eceef2;
+  --pro-muted: #98a0ae;
+  --pro-accent: #f3f4f6;
+  --pro-accent-ink: #141518;
+  --pro-pop-bg: #1a1c20;
+  --pro-pop-border: rgba(255, 255, 255, 0.12);
+  --pro-pop-shadow: 0 18px 46px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.35);
+  --pro-live-bg: #f5f6f8;
+  --pro-live-ink: #141518;
+  --pro-danger: #ef5347;
+  --pro-ok: #34d399;
+}
+
+/* ---------- Contenedor del compositor unificado (1 sola fila limpia) ---------- */
+body.matick-pro-ui #home-form.home-composer,
+body.matick-pro-ui #chat-form.composer{
+  border-radius: 18px;
+  border: 1px solid var(--pro-border);
+  background: var(--pro-bg);
+  box-shadow: 0 4px 20px rgba(18, 16, 12, 0.06);
+  padding: 12px 12px 10px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+body.matick-pro-ui[data-theme="dark"] #home-form.home-composer,
+body.matick-pro-ui[data-theme="dark"] #chat-form.composer{
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.32);
+}
+body.matick-pro-ui #home-form.home-composer:focus-within,
+body.matick-pro-ui #chat-form.composer:focus-within{
+  border-color: rgba(120, 114, 98, 0.34);
+}
+body.matick-pro-ui[data-theme="dark"] #home-form.home-composer:focus-within,
+body.matick-pro-ui[data-theme="dark"] #chat-form.composer:focus-within{
+  border-color: rgba(255, 255, 255, 0.24);
+}
+body.matick-pro-ui #home-form.home-composer.pro-menu-open{
+  position: relative;
+  z-index: 12000;
+  overflow: visible !important;
+}
+body.matick-pro-ui #chat-form.composer.pro-menu-open{
+  z-index: 12000;
+  overflow: visible !important;
+}
+body.matick-pro-ui #home-prompt,
+body.matick-pro-ui #prompt{
+  font-size: 14.5px;
+  line-height: 1.5;
+  padding: 4px 6px 8px;
+  min-height: 44px;
+}
+
+/* Ocultar la selva de ~18 pills sueltos viejos manteniendo el DOM vivo para compatibilidad */
+body.matick-pro-ui #home-form .home-compose-actions > .compose-shortcuts,
+body.matick-pro-ui #home-form .home-compose-actions > .compose-send > :not(#home-send),
+body.matick-pro-ui #chat-form .composer-bottom > .composer-controls,
+body.matick-pro-ui #chat-form .composer-note{
+  display: none !important;
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Mantener los botones reales de enviar dentro de nuestra barra derecha */
+body.matick-pro-ui #home-form .home-compose-actions,
+body.matick-pro-ui #chat-form .composer-bottom{
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 2px 0 0;
+  margin: 0;
+  flex-wrap: nowrap;
+}
+
+/* Quitar los 9 botones grandes debajo del compositor en Trabajo; dejar una tira ultra discreta */
+body.matick-pro-ui .home-actions{
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px !important;
+  padding: 0 !important;
+  max-width: 720px;
+}
+body.matick-pro-ui .home-actions > :not(.load-defaults-wrap):not(.pro-quick-strip-btn){
+  display: none !important;
+}
+body.matick-pro-ui .home-actions .load-defaults-wrap{
+  display: inline-flex;
+  align-items: center;
+}
+body.matick-pro-ui .home-actions #load-last-model{
+  height: 30px !important;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  border-radius: 999px !important;
+  background: var(--pro-surface) !important;
+  color: var(--pro-ink) !important;
+  border: 1px solid var(--pro-border) !important;
+  box-shadow: none !important;
+  gap: 6px !important;
+}
+body.matick-pro-ui .home-actions #load-last-model:hover:not(:disabled){
+  background: var(--pro-hover) !important;
+}
+body.matick-pro-ui .home-actions #load-last-model[disabled]{
+  opacity: 0.55;
+}
+body.matick-pro-ui .home-privacy{
+  font-size: 11.5px;
+  color: var(--pro-muted);
+  opacity: 0.8;
+  margin-top: 10px;
+}
+
+/* ---------- Barra única estilo Antigravity ---------- */
+.pro-bar{
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+.pro-left,
+.pro-right{
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.pro-left{
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.pro-right{
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: max-content;
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}
+.pro-right select.pro-esfuerzo{
+  max-width: 9.5em;
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 3px;
+  cursor: pointer;
+  color: inherit;
+  background-color: transparent;
+}
+.pro-right select.pro-esfuerzo option{ color: CanvasText; background-color: Canvas; }
+.pro-right > button{
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  flex: 0 0 auto !important;
+}
+.pro-right > #home-send,
+.pro-right > #send-chat{
+  z-index: 2;
+  order: 4;
+}
+.pro-right > .pro-live-btn{ order: 3; }
+
+.pro-btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--pro-muted);
+  font: 500 12.5px/1 system-ui, "Segoe UI", sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 100%;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.pro-btn:hover{
+  background: var(--pro-hover);
+  color: var(--pro-ink);
+}
+.pro-btn[aria-expanded="true"],
+.pro-btn.is-active{
+  background: var(--pro-active);
+  color: var(--pro-ink);
+}
+.pro-btn:focus-visible{
+  outline: 2px solid var(--pro-ink);
+  outline-offset: 1px;
+}
+.pro-btn svg{
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.pro-icon-btn{
+  width: 30px;
+  padding: 0;
+  border-radius: 999px;
+}
+.pro-model-btn{
+  color: var(--pro-ink);
+  max-width: 240px;
+  padding: 0 8px;
+}
+.pro-model-btn .pro-lbl{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pro-dot{
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pro-muted);
+  flex: 0 0 auto;
+}
+.pro-dot.ok{ background: var(--pro-ok); }
+.pro-dot.off{ background: #9ca3af; }
+.pro-dot.warn{ background: #e59a24; }
+.pro-dot.gemini{ background: #6366f1; }
+
+.pro-caret{
+  font-size: 10px;
+  opacity: 0.65;
+  flex: 0 0 auto;
+}
+.pro-badge{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--pro-ink);
+  color: var(--pro-bg);
+  font-size: 10px;
+  font-weight: 700;
+}
+.pro-badge[hidden]{ display: none; }
+
+/* Botón Permisos (estilo Local Permissions de Antigravity) */
+.pro-perm-btn{
+  padding: 0 8px;
+  color: var(--pro-muted);
+}
+.pro-perm-btn.is-full{ color: var(--pro-ink); }
+
+/* Botón Micrófono nota de audio */
+.pro-mic-btn.is-recording{
+  background: rgba(217, 65, 54, 0.14);
+  color: var(--pro-danger);
+  border-color: rgba(217, 65, 54, 0.35);
+}
+
+/* Botón circular Live (exacto al círculo de ondas estilo Antigravity) */
+.pro-live-btn{
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--pro-live-bg);
+  color: var(--pro-live-ink);
+  border: 1px solid var(--pro-border);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+.pro-live-btn:hover{
+  opacity: 0.9;
+  background: var(--pro-live-bg);
+  color: var(--pro-live-ink);
+}
+.pro-live-btn.is-live{
+  background: var(--pro-danger);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 0 0 3px rgba(217, 65, 54, 0.25);
+  animation: pro-pulse 1.5s infinite;
+}
+@keyframes pro-pulse{
+  0%,100%{ box-shadow: 0 0 0 2px rgba(217, 65, 54, 0.22); }
+  50%{ box-shadow: 0 0 0 6px rgba(217, 65, 54, 0.08); }
+}
+
+/* Botón enviar/detener discreto y redondo */
+body.matick-pro-ui #home-send.send-circle,
+body.matick-pro-ui #send-chat.send-circle{
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: var(--pro-surface) !important;
+  color: var(--pro-ink) !important;
+  border: 1px solid var(--pro-border) !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+body.matick-pro-ui #home-send.send-circle:hover,
+body.matick-pro-ui #send-chat.send-circle:hover{
+  background: var(--pro-hover) !important;
+}
+body.matick-pro-ui #home-send .send-plane,
+body.matick-pro-ui #send-chat .send-plane{
+  width: 15px;
+  height: 15px;
+}
+body.matick-pro-ui #home-send .send-stop,
+body.matick-pro-ui #send-chat .send-stop{
+  color: var(--pro-danger);
+  fill: var(--pro-danger);
+}
+
+/* ---------- Menús flotantes discretos (estilo Antigravity) ---------- */
+.pro-pop{
+  position: absolute;
+  left: 0;
+  top: auto;
+  bottom: calc(100% + 8px);
+  z-index: 12000;
+  min-width: 248px;
+  max-width: min(350px, calc(100vw - 16px));
+  max-height: min(72vh, 460px);
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 13px;
+  border: 1px solid var(--pro-pop-border);
+  background: var(--pro-pop-bg);
+  color: var(--pro-ink);
+  box-shadow: var(--pro-pop-shadow);
+  font-family: system-ui, "Segoe UI", sans-serif;
+}
+.pro-pop[hidden]{ display: none !important; }
+.pro-pop.pro-pop-below{ top: calc(100% + 8px); bottom: auto; }
+.pro-pop.pro-pop-right{ left: auto; right: 0; }
+.pro-pop.pro-pop-h40{ max-height: 40px; }
+.pro-pop.pro-pop-h80{ max-height: 80px; }
+.pro-pop.pro-pop-h120{ max-height: 120px; }
+.pro-pop.pro-pop-h160{ max-height: 160px; }
+.pro-pop.pro-pop-h200{ max-height: 200px; }
+.pro-pop.pro-pop-h240{ max-height: 240px; }
+.pro-pop.pro-pop-h320{ max-height: 320px; }
+.pro-pop.pro-pop-h400{ max-height: 400px; }
+.pro-pop.pro-pop-h460{ max-height: 460px; }
+.pro-pop-title{
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--pro-muted);
+}
+.pro-pop-sep{
+  height: 1px;
+  margin: 5px 4px;
+  background: var(--pro-border);
+}
+.pro-item{
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pro-ink);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.pro-item:hover{ background: var(--pro-hover); }
+.pro-item:focus-visible{ outline: 2px solid var(--pro-ink); outline-offset: -2px; }
+.pro-item-ico{
+  width: 18px;
+  text-align: center;
+  font-size: 13.5px;
+  flex: 0 0 18px;
+  color: var(--pro-muted);
+}
+.pro-item-body{
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.pro-item-main{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pro-item-sub{
+  font-size: 11px;
+  color: var(--pro-muted);
+  white-space: normal;
+  line-height: 1.3;
+}
+.pro-tag{
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--pro-border);
+  background: var(--pro-surface);
+  color: var(--pro-muted);
+  font-size: 10px;
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+.pro-tag.ok{
+  color: var(--pro-ok);
+  border-color: rgba(29, 154, 91, 0.3);
+}
+.pro-check{
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pro-ink);
+  flex: 0 0 auto;
+}
+.pro-item-arrow{
+  font-size: 12px;
+  color: var(--pro-muted);
+  flex: 0 0 auto;
+}
+.pro-switch{
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--pro-active);
+  position: relative;
+  flex: 0 0 auto;
+  transition: background 0.14s ease;
+}
+.pro-switch::after{
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pro-bg);
+  transition: transform 0.14s ease;
+}
+.pro-switch.on{ background: var(--pro-ok); }
+.pro-switch.on::after{ transform: translateX(12px); }
+
+/* Fila inline de Esfuerzo / Motor / Velocidad dentro del menú de Modelo */
+.pro-inline-row{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px 8px 6px;
+}
+.pro-mini-pill{
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--pro-border);
+  background: var(--pro-surface);
+  color: var(--pro-ink);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.pro-mini-pill:hover{ background: var(--pro-hover); }
+
+/* ---------- Dock de Nota de Audio y Modo Live (arriba del compositor) ---------- */
+.pro-audio-dock{
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--pro-border);
+  background: var(--pro-surface);
+  color: var(--pro-ink);
+  font-size: 12.5px;
+}
+.pro-audio-dock[hidden]{ display: none !important; }
+.pro-audio-dock.is-live{
+  border-color: rgba(217, 65, 54, 0.35);
+}
+.pro-audio-status{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  min-width: 110px;
+}
+.pro-rec-dot{
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pro-danger);
+  animation: pro-blink 1s infinite;
+  flex: 0 0 auto;
+}
+.pro-rec-dot.ok{ background: var(--pro-ok); animation: none; }
+@keyframes pro-blink{
+  0%,100%{ opacity: 1; }
+  50%{ opacity: 0.25; }
+}
+.pro-meter{
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+.pro-meter span{
+  width: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--pro-ink);
+  opacity: 0.72;
+  transition: height 0.09s ease;
+}
+.pro-audio-transcript{
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pro-muted);
+  font-size: 12px;
+}
+.pro-mic-select{
+  max-width: 170px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 7px;
+  border: 1px solid var(--pro-border);
+  background: var(--pro-bg);
+  color: var(--pro-ink);
+  font-size: 11.5px;
+}
+.pro-dock-actions{
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.pro-dock-btn{
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--pro-border);
+  background: var(--pro-bg);
+  color: var(--pro-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pro-dock-btn:hover{ background: var(--pro-hover); }
+.pro-dock-btn.primary{
+  background: var(--pro-accent);
+  color: var(--pro-accent-ink);
+  border-color: transparent;
+}
+.pro-dock-btn.danger{
+  color: var(--pro-danger);
+  border-color: rgba(217, 65, 54, 0.35);
+}
+
+/* ---------- Responsive (700 px y 390 px sin solapes ni cortes) ---------- */
+@media (max-width: 720px){
+  .pro-model-btn{ max-width: 148px; }
+  .pro-perm-btn .pro-perm-lbl{ display: none; }
+  .pro-tools-btn .pro-tools-lbl{ display: none; }
+  .pro-mic-select{ max-width: 125px; }
+}
+@media (max-width: 440px){
+  .pro-bar{ gap: 3px; }
+  .pro-left, .pro-right{ gap: 2px; }
+  .pro-btn{ padding: 0 6px; font-size: 12px; }
+  .pro-model-btn{ max-width: 116px; }
+  .pro-live-btn,
+  body.matick-pro-ui #home-send.send-circle,
+  body.matick-pro-ui #send-chat.send-circle{
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
+  }
+}
+
+/* ---------------------------------------------------------------- Estilo Claude (2026-11-24)
+   Menú de modo y de modelo con palomita y número de atajo a la derecha; esfuerzo junto al modelo. */
+.pro-check-vacio{ width: 13px; }
+.pro-kbd{
+  flex: 0 0 auto;
+  min-width: 16px;
+  margin-left: 6px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--pro-muted);
+}
+.pro-item:focus-visible{ outline: 2px solid color-mix(in srgb, var(--pro-ink) 35%, transparent); outline-offset: -2px; }
+.pro-item-peligro .pro-item-main{ color: #b3261e; }
+.pro-pop-nota{
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  color: var(--pro-muted);
+  border-top: 1px solid color-mix(in srgb, var(--pro-muted) 25%, transparent);
+  margin-top: 4px;
+}
+.pro-esf-lbl{
+  flex: 0 0 auto;
+  margin-left: 5px;
+  font-size: 11.5px;
+  color: var(--pro-muted);
+  white-space: nowrap;
+}
+.pro-esf-lbl[hidden]{ display: none; }
+
+/* Inicio de Trabajo/Chat: la etiqueta «MORLET · MATICK STUDIO LM V2.0 · …» va arriba y centrada; antes compartía
+   fila con el contenido y a 900/390 px empujaba el compositor fuera de la ventana (botón de enviar cortado). */
+body.matick-pro-ui .view.homepage{ flex-direction: column; align-items: center; }
+body.matick-pro-ui .view.homepage > .morlet-view-badge{ align-self: center; max-width: 100%; margin: 0 0 10px; }
+body.matick-pro-ui .view.homepage > .home-center{ width: 100%; min-width: 0; }
+/* Herramientas solo con ícono y contador cuando no cabe el nombre (antes .pro-left lo recortaba a 900/390 px). */
+@media (max-width: 1000px){
+  .pro-tools-btn .pro-tools-lbl{ display: none; }
+  /* 2026-11-29: con el selector de esfuerzo a la derecha, a 900 px «Herramientas» quedaba cortado. */
+  .pro-perm-btn .pro-perm-lbl{ display: none; }
+  .pro-right select.pro-esfuerzo{ max-width: 7.5em; }
+}
+@media (max-width: 440px){
+  .pro-model-btn{ max-width: 104px; }
+  .pro-esf-lbl{ display: none; }
+}
+/* Celular (≤ 440 px): la barra se parte en dos filas centradas: modelo y herramientas arriba; modo, voz y enviar abajo. */
+@media (max-width: 440px){
+  .pro-bar{ flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+  .pro-left{ flex: 1 1 100%; justify-content: center; gap: 6px; overflow: visible; }
+  .pro-right{ flex: 1 1 100%; justify-content: center; gap: 6px; min-width: 0; }
+  .pro-model-btn{ max-width: 150px; }
+}

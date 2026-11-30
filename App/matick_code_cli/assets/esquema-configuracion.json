@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Configuración de Matick Code v2.0",
+  "type": "object",
+  "properties": {
+    "api_base": { "type": "string", "default": "http://127.0.0.1:8787/v1" },
+    "modelo": { "type": "string" },
+    "modelos_respaldo": { "type": "array", "items": { "type": "string" } },
+    "esfuerzo": { "type": "string", "enum": ["bajo", "medio", "alto", "maximo"] },
+    "modo": { "type": "string", "enum": ["manual", "aprobar", "automatico", "plan", "omitir"] },
+    "estilo_salida": { "type": "string", "enum": ["predeterminado", "explicativo", "breve", "aprendizaje"] },
+    "tema": { "type": "string", "enum": ["matick", "oscuro", "claro"] },
+    "compactar_en_tokens": { "type": "integer", "minimum": 4096 },
+    "permisos": {
+      "type": "object",
+      "properties": {
+        "permitir": { "type": "array", "items": { "type": "string" } },
+        "pedir": { "type": "array", "items": { "type": "string" } },
+        "bloquear": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "ganchos": {
+      "type": "object",
+      "properties": {
+        "antes_herramienta": { "type": "array" },
+        "despues_herramienta": { "type": "array" },
+        "al_enviar": { "type": "array" },
+        "al_terminar": { "type": "array" }
+      }
+    },
+    "mcp_servidores": { "type": "object" },
+    "agentes_personalizados": { "type": "object" }
+  }
+}

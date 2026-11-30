@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <title>Matick Música Studio · Morlet Reloj</title>
+  <link rel="stylesheet" href="musica.css?v=20261126-musica2">
+</head>
+<body class="musica-standalone">
+  <main id="ms-root" class="ms-panel">
+    <div class="ms-cabeza">
+      <div class="ms-titulo-wrap">
+        <h1>🎵 Matick Música Studio</h1>
+        <p>Estilo Google Flow Music · RTX 5060 en tu PC (ACE-Step 1.5 + Qwen3-TTS + Demucs)</p>
+      </div>
+      <div class="ms-acciones-top">
+        <span id="ms-estado-chip" class="ms-chip" role="status" aria-live="polite">Conectando…</span>
+        <button type="button" id="ms-liberar-vram" class="ms-btn">🧹 Liberar VRAM</button>
+      </div>
+    </div>
+
+    <div class="ms-tabs-bar">
+      <div class="ms-tabs" role="tablist" aria-label="Secciones de Música Studio">
+        <button type="button" class="ms-tab" role="tab" data-ms-tab="chat" aria-selected="true">🎵 Flow Chat</button>
+        <button type="button" class="ms-tab" role="tab" data-ms-tab="voces" aria-selected="false">🎤 Voces IA</button>
+        <button type="button" class="ms-tab" role="tab" data-ms-tab="stems" aria-selected="false">🎛 Stems y Mezcla</button>
+        <button type="button" class="ms-tab" role="tab" data-ms-tab="biblioteca" aria-selected="false">📚 Canciones</button>
+      </div>
+      <div class="ms-sesion-controles">
+        <label class="sr-only" for="ms-sesion-sel">Sesión musical</label>
+        <select id="ms-sesion-sel" class="ms-select" aria-label="Sesión musical"></select>
+        <button type="button" id="ms-nueva-sesion" class="ms-btn">＋ Nueva</button>
+        <button type="button" id="ms-ajustes-btn" class="ms-btn">⚙ Ajustes</button>
+      </div>
+    </div>
+
+    <div id="ms-ajustes-drawer" class="ms-ajustes-drawer" hidden>
+      <label class="ms-campo">Motor IA
+        <select id="ms-motor">
+          <option value="acestep" selected>ACE-Step 1.5 Local (RTX 5060 · Gratis)</option>
+          <option value="lyria-3.5">Google Lyria 3.5 (Gemini API)</option>
+          <option value="lyria-3-clip">Google Lyria 3 Clip 30s (Gemini API)</option>
+        </select>
+      </label>
+      <label class="ms-campo">Modo de creación
+        <select id="ms-task-type">
+          <option value="auto" selected>Automático (Texto o Cover con stems)</option>
+          <option value="text2music">Canción desde texto y letra</option>
+          <option value="cover">Cover / Remix sobre audio o stems</option>
+          <option value="lego">Lego: añadir pista (voz/instrumento)</option>
+          <option value="complete">Complete: armar música desde voz</option>
+          <option value="repaint">Repaint: regenerar tramo</option>
+        </select>
+      </label>
+      <label class="ms-campo">Pista Lego
+        <select id="ms-lego-track">
+          <option value="vocals" selected>Voces principales (vocals)</option>
+          <option value="backing_vocals">Coros (backing_vocals)</option>
+          <option value="drums">Batería (drums)</option>
+          <option value="bass">Bajo (bass)</option>
+          <option value="guitar">Guitarra (guitar)</option>
+          <option value="keyboard">Teclado / Acordeón</option>
+          <option value="synth">Sintetizador</option>
+          <option value="strings">Cuerdas</option>
+          <option value="brass">Metales</option>
+        </select>
+      </label>
+      <label class="ms-campo">Voz IA activa
+        <select id="ms-sel-voz-rapida"></select>
+      </label>
+      <label class="ms-campo">Cómo aplicar Voz IA
+        <select id="ms-modo-voz">
+          <option value="timbre" selected>Timbre del cantante (reference)</option>
+          <option value="complete">Construir canción desde la voz</option>
+          <option value="superponer">Intro / Tag hablado sobre pista</option>
+        </select>
+      </label>
+      <label class="ms-campo">Idioma vocal
+        <select id="ms-idioma">
+          <option value="es" selected>Español (es)</option>
+          <option value="en">Inglés (en)</option>
+          <option value="pt">Portugués (pt)</option>
+          <option value="fr">Francés (fr)</option>
+          <option value="it">Italiano (it)</option>
+          <option value="ja">Japonés (ja)</option>
+        </select>
+      </label>
+      <label class="ms-campo">Duración (segundos)
+        <input id="ms-duracion" type="number" min="15" max="240" value="60">
+      </label>
+      <label class="ms-campo">BPM (vacío = auto)
+        <input id="ms-bpm" type="number" min="40" max="220" placeholder="Auto">
+      </label>
+      <label class="ms-campo">Opciones por turno
+        <select id="ms-variaciones">
+          <option value="1" selected>1 canción (más rápido)</option>
+          <option value="2">2 opciones (estilo Flow Music)</option>
+        </select>
+      </label>
+      <label class="ms-campo">Fidelidad al beat/stems
+        <input id="ms-cover-fuerza" type="number" min="0.1" max="1.0" step="0.05" value="0.85">
+      </label>
+      <label class="ms-campo-check"><input type="checkbox" id="ms-instrumental"> Solo instrumental (sin voz)</label>
+    </div>
+
+    <div id="ms-progreso" class="ms-progreso" hidden role="status" aria-live="polite">
+      <div class="ms-progreso-top">
+        <span id="ms-progreso-fase">Generando canción…</span>
+        <span id="ms-progreso-tiempo">0%</span>
+      </div>
+      <progress id="ms-progreso-barra" class="ms-progreso-native" max="100" value="10"></progress>
+    </div>
+
+    <section class="ms-panel" data-ms-panel="chat">
+      <div id="ms-memoria-strip" class="ms-memoria-strip">
+        <span id="ms-memoria-resumen" class="ms-memoria-txt">🧠 Memoria musical: aprendiendo tus gustos…</span>
+        <div class="ms-memoria-btns">
+          <button type="button" id="ms-sorprendeme-btn" class="ms-btn ms-btn-primario" title="Genera una canción al azar inspirada en tus últimos gustos y voces IA">🎲 Sorpréndeme</button>
+          <button type="button" id="ms-memoria-limpiar" class="ms-mini-btn" title="Reiniciar memoria musical" aria-label="Reiniciar memoria musical">🧹 Olvidar</button>
+        </div>
+      </div>
+      <div id="ms-chat-feed" class="ms-chat-feed" aria-live="polite"></div>
+      <div id="ms-sugs-row" class="ms-sugs-row" aria-label="Sugerencias rápidas"></div>
+      <div id="ms-contexto-barra" class="ms-contexto-barra" aria-live="polite"></div>
+      <form id="ms-form-chat" class="ms-compositor">
+        <input id="ms-file-input" type="file" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a,.aac,.opus,.webm" multiple hidden>
+        <button type="button" id="ms-adjuntar-btn" class="ms-comp-icon" title="Adjuntar stems o canciones (drums, bass, acordeón…)" aria-label="Adjuntar audio">＋</button>
+        <button type="button" id="ms-voz-btn" class="ms-comp-icon" title="Ir al Laboratorio de Voces IA" aria-label="Voces IA">🎤</button>
+        <textarea id="ms-prompt" rows="1" placeholder="¿Qué deberíamos crear? Pide estilo, pega letra o manda tus stems…"></textarea>
+        <button type="submit" id="ms-enviar-btn" class="ms-send-btn" title="Generar canción" aria-label="Enviar">↑</button>
+      </form>
+    </section>
+
+    <section class="ms-panel ms-panel-scroll" data-ms-panel="voces" hidden>
+      <div class="ms-grid-2">
+        <form id="ms-form-disenar-voz" class="ms-card">
+          <h3>✨ Diseñar Voz IA desde cero (Qwen3-TTS)</h3>
+          <p>Describe cómo suena tu cantante o voz y la IA la crea en español para usarla en tus canciones.</p>
+          <label class="ms-campo">Nombre de la voz<input id="ms-voz-nombre" type="text" value="Cantante Urbano MX" required></label>
+          <label class="ms-campo">Descripción del timbre vocal<textarea id="ms-voz-desc" rows="2" required>Voz masculina mexicana joven, cálida, clara y con actitud urbana melódica.</textarea></label>
+          <label class="ms-campo">Frase o verso que cantará/dirá<textarea id="ms-voz-texto" rows="2" required>Siente el ritmo fuerte que nace del corazón, esta noche se escucha nuestra canción.</textarea></label>
+          <div class="ms-fila">
+            <select id="ms-voz-idioma" class="ms-select"><option value="es" selected>Español</option><option value="en">Inglés</option></select>
+            <button type="submit" class="ms-btn ms-btn-primario">🎤 Crear Voz IA</button>
+          </div>
+        </form>
+
+        <form id="ms-form-clonar-voz" class="ms-card">
+          <h3>🧬 Clonar Voz desde muestra (3–15 s)</h3>
+          <p>Sube un audio de tu voz o un stem vocal limpio para clonarla y crear nuevas líneas o timbres.</p>
+          <label class="ms-campo">Nombre de la voz clonada<input id="ms-clon-nombre" type="text" value="Mi Voz Clonada" required></label>
+          <div class="ms-fila">
+            <input id="ms-clon-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg" hidden>
+            <button type="button" id="ms-clon-subir-btn" class="ms-btn">📎 Elegir muestra vocal</button>
+            <small id="ms-clon-estado">Sin muestra cargada</small>
+          </div>
+          <label class="ms-campo">Texto dicho en la muestra (opcional, mejora fidelidad)<input id="ms-clon-ref-texto" type="text" placeholder="Opcional…"></label>
+          <label class="ms-campo">Nuevo texto a generar con esa voz<textarea id="ms-clon-texto" rows="2" required>Morlet en el beat, subiendo el volumen con todo el flow.</textarea></label>
+          <div class="ms-fila">
+            <select id="ms-clon-idioma" class="ms-select"><option value="es" selected>Español</option><option value="en">Inglés</option></select>
+            <button type="submit" class="ms-btn ms-btn-primario">🧬 Clonar y Guardar</button>
+          </div>
+        </form>
+      </div>
+      <div class="ms-card">
+        <h3>🗂 Biblioteca de Voces IA</h3>
+        <div id="ms-voces-lista" class="ms-tracks-lista"></div>
+      </div>
+    </section>
+
+    <section class="ms-panel ms-panel-scroll" data-ms-panel="stems" hidden>
+      <div class="ms-card">
+        <h3>🎛 Separador de Stems Real (Demucs)</h3>
+        <p>Extrae batería, bajo, voz, guitarra, piano y otros/acordeón para mezclarlos o mandarlos al Flow Chat.</p>
+        <div class="ms-fila">
+          <select id="ms-stems-cancion" class="ms-select"></select>
+          <select id="ms-demucs-modelo" class="ms-select">
+            <option value="htdemucs_6s" selected>6 Stems (Voz, Batería, Bajo, Guitarra, Piano, Otros)</option>
+            <option value="htdemucs">4 Stems (Voz, Batería, Bajo, Otros)</option>
+          </select>
+          <button type="button" id="ms-separar-btn" class="ms-btn ms-btn-primario">🎛 Separar canción</button>
+          <input id="ms-stems-file" type="file" accept="audio/*,.wav,.mp3,.flac,.m4a,.ogg" hidden>
+          <button type="button" id="ms-stems-subir-btn" class="ms-btn">📎 Subir audio externo</button>
+        </div>
+      </div>
+      <div class="ms-card">
+        <h3>🎚 Mezclador Multipista y Mastering</h3>
+        <div id="ms-mixer-lista" class="ms-tracks-lista"></div>
+        <div class="ms-fila">
+          <input id="ms-mix-titulo" type="text" class="ms-select" value="Mezcla Master" placeholder="Nombre de la mezcla">
+          <label class="ms-campo-check"><input type="checkbox" id="ms-mix-reverb"> Reverb suave en voz</label>
+          <button type="button" id="ms-mezclar-btn" class="ms-btn ms-btn-primario" disabled>🎚 Mezclar y Masterizar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ms-panel ms-panel-scroll" data-ms-panel="biblioteca" hidden>
+      <div class="ms-card">
+        <div class="ms-fila">
+          <h3>📚 Canciones generadas</h3>
+          <input id="ms-bib-buscar" type="search" class="ms-select" placeholder="Buscar por título, género o letra…">
+        </div>
+        <div id="ms-bib-lista" class="ms-tracks-lista"></div>
+      </div>
+    </section>
+
+    <footer id="ms-player" class="ms-player" hidden>
+      <div class="ms-player-meta">
+        <img id="ms-player-cover" alt="">
+        <div class="ms-player-txt">
+          <strong id="ms-player-titulo">Sin pista</strong>
+          <small id="ms-player-estilo"></small>
+        </div>
+      </div>
+      <div class="ms-player-ctrl">
+        <button type="button" id="ms-player-play" class="ms-btn ms-btn-primario">▶</button>
+        <input id="ms-player-seek" type="range" min="0" max="1000" value="0" aria-label="Progreso">
+        <span id="ms-player-tiempo" class="ms-player-tiempo">00:00 / 00:00</span>
+        <button type="button" id="ms-player-descargar" class="ms-btn">⬇ MP3</button>
+      </div>
+    </footer>
+  </main>
+  <script type="module" src="musica.js?v=20261126-musica2"></script>
+</body>
+</html>
