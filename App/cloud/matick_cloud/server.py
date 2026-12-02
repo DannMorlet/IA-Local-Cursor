@@ -11983,6 +11983,7 @@ class MatickHandler(BaseHTTPRequestHandler):
                       "/app/clare.css": ("clare.css", "text/css; charset=utf-8"),
                       "/app/tema.css": ("tema.css", "text/css; charset=utf-8"),
                       "/app/navegacion-principal.css": ("navegacion-principal.css", "text/css; charset=utf-8"),
+                      "/app/mini_chats.mjs": ("mini_chats.mjs", "text/javascript; charset=utf-8"),
                       "/app/clare.js": ("clare.js", "text/javascript; charset=utf-8"),
                       "/app/trabajo.js": ("trabajo.js", "text/javascript; charset=utf-8"),
                       "/app/agentes.js": ("agentes.js", "text/javascript; charset=utf-8"),

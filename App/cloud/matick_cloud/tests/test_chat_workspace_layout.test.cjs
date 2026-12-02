@@ -10,7 +10,10 @@ const server = require('node:fs').readFileSync(path.join(__dirname, '../server.p
 
 test('el menú deja desplazarse por toda la navegación y muestra completos los nombres largos', () => {
   assert.match(navCss, /#side-tools-nav\s*\{[^}]*flex:\s*1\s+1\s+[^;]+;[^}]*min-height:\s*0;[^}]*overflow-y:\s*auto;/s);
-  assert.match(navCss, /#side-tools-nav\s+\.nav\s*>\s*span\s*\{[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere;/s);
+  const labelRules = navCss.match(/#side-tools-nav\s+\.nav\s*>\s*span\s*\{([^}]+)\}/s);
+  assert.ok(labelRules, 'faltan estilos específicos para leer las etiquetas del menú');
+  assert.match(labelRules[1], /white-space:\s*normal;/);
+  assert.match(labelRules[1], /overflow-wrap:\s*anywhere;/);
 });
 
 test('Chat y Trabajo usan el espacio superior de la referencia', () => {
@@ -79,5 +82,11 @@ test('cada chat mini se puede plegar y desplegar, y ambos se pliegan al comenzar
   assert.equal(buttons.every(button => button.attributes['aria-expanded'] === 'false'), true);
   buttons[1].click();
   assert.equal(cards[1].classList.contains('mini-chat-colapsado'), false);
+  controller.actualizar();
+  assert.equal(cards[1].classList.contains('mini-chat-colapsado'), false, 'respeta la reapertura manual durante Trabajo');
+  const nuevaTarjeta = new FakeCard('Mini Leon');
+  cards.push(nuevaTarjeta);
+  controller.actualizar();
+  assert.equal(nuevaTarjeta.classList.contains('mini-chat-colapsado'), true, 'pliega también tarjetas nuevas durante Trabajo');
   controller.disconnect();
 });

@@ -1524,3 +1524,9 @@ Integración en App\cloud de Matick Code con cliente OpenAI-compatible conectado
 - En el informe de 200 candidatos, las verificaciones Android 61, 64, 67, 80 y 141 no reprodujeron el fallo; 144 quedó corregido y probado. Restan 30 pruebas físicas que requieren el teléfono desbloqueado, especialmente red, archivos, voz y notificaciones.
 - Código, Gradle Wrapper y SHA-256 en `DannMorlet/Morlet-Reloj-Android`; APK firmado y checksum en la Release `v2.0.13` y Drive. La Release reporta 220,305,279 bytes y el SHA-256 del APK es `162159796525069A370B4E38F3F711A59F819383E116C2799F3E5ACAC23F1C91`.
 - Drive: [APK 2.0.13](https://drive.google.com/file/d/1ShZQpt_ZXTiVZCBvBL_KPT6b3pwVqVLb/view). GitHub: [Release 2.0.13](https://github.com/DannMorlet/Morlet-Reloj-Android/releases/tag/v2.0.13).
+
+## [2026-12-02] Más espacio en Chat y plegado de Mini Clare/Mini Leon
+- El menú de Matick ahora usa el alto disponible para desplazarse y deja que los nombres largos ocupen varias líneas; Chat y la vista inicial de Trabajo empiezan más arriba.
+- Se agregó un botón accesible en cada tarjeta de Mini Clare y Mini Leon. Al comenzar una tarea se pliegan los dos chats; cada uno se puede volver a abrir manualmente.
+- Pruebas nuevas y de navegación: 10/10 aprobadas. `mini_chats.mjs` pasó `node --check`; `server.py` pasó `python -m py_compile`.
+- Los archivos se copiaron a la instalación local. Queda pendiente comprobarlos en una ventana de Matick: el servicio local no respondió en `127.0.0.1:8787` durante esta revisión.
