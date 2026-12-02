@@ -1,0 +1,83 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+const webDir = path.join(__dirname, '../web');
+const html = require('node:fs').readFileSync(path.join(webDir, 'index.html'), 'utf8');
+const navCss = require('node:fs').readFileSync(path.join(webDir, 'navegacion-principal.css'), 'utf8');
+const server = require('node:fs').readFileSync(path.join(__dirname, '../server.py'), 'utf8');
+
+test('el menú deja desplazarse por toda la navegación y muestra completos los nombres largos', () => {
+  assert.match(navCss, /#side-tools-nav\s*\{[^}]*flex:\s*1\s+1\s+[^;]+;[^}]*min-height:\s*0;[^}]*overflow-y:\s*auto;/s);
+  assert.match(navCss, /#side-tools-nav\s+\.nav\s*>\s*span\s*\{[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere;/s);
+});
+
+test('Chat y Trabajo usan el espacio superior de la referencia', () => {
+  assert.match(navCss, /#view-chat:not\(\.hidden\)\s*\{[^}]*padding-top:\s*12px;/s);
+});
+
+test('carga el controlador de Mini Clare y Mini Leon desde el servidor local', () => {
+  assert.match(html, /mini_chats\.mjs\?v=\d{8}-[a-z0-9]+/);
+  assert.ok(/["']\/app\/mini_chats\.mjs["']\s*:\s*\(\s*["']mini_chats\.mjs["']\s*,\s*["']text\/javascript; charset=utf-8["']\s*\)/.test(server), 'el servidor debe publicar el controlador de chats mini');
+});
+
+test('cada chat mini se puede plegar y desplegar, y ambos se pliegan al comenzar Trabajo', async () => {
+  const { instalarControlesMiniChat } = await import(pathToFileURL(path.join(webDir, 'mini_chats.mjs')).href);
+  class FakeClassList {
+    values = new Set();
+    toggle(name, force) {
+      const enabled = force === undefined ? !this.values.has(name) : Boolean(force);
+      if (enabled) this.values.add(name); else this.values.delete(name);
+      return enabled;
+    }
+    contains(name) { return this.values.has(name); }
+  }
+  class FakeButton {
+    dataset = {};
+    attributes = {};
+    listeners = {};
+    className = '';
+    type = '';
+    textContent = '';
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    addEventListener(name, callback) { this.listeners[name] = callback; }
+    click() { this.listeners.click?.({ preventDefault() {}, stopPropagation() {} }); }
+  }
+  class FakeIdentity {
+    children = [];
+    appendChild(child) { this.children.push(child); }
+    querySelector(selector) {
+      return selector.includes('data-mini-chat-toggle') ? this.children.find(child => child.dataset.miniChatToggle === 'true') || null : null;
+    }
+  }
+  class FakeCard {
+    constructor(name) { this.dataset = { mascota: name }; this.classList = new FakeClassList(); this.identity = new FakeIdentity(); }
+    querySelector(selector) { return selector === '.mascota-presencia-identidad' ? this.identity : null; }
+  }
+  const cards = [new FakeCard('Mini Clare'), new FakeCard('Mini Leon')];
+  const documentRef = {
+    body: {},
+    createElement: () => new FakeButton(),
+    querySelectorAll: selector => selector === '.mascotas-presencia-pareja .mascota-presencia[data-mascota]' ? cards : []
+  };
+  class FakeMutationObserver { constructor(callback) { this.callback = callback; } observe() {} disconnect() {} }
+  const listeners = {};
+  const windowRef = { addEventListener(name, callback) { listeners[name] = callback; } };
+
+  const controller = instalarControlesMiniChat({ documentRef, windowRef, MutationObserverRef: FakeMutationObserver });
+  const buttons = cards.map(card => card.identity.children[0]);
+  assert.equal(buttons.length, 2);
+  buttons[0].click();
+  assert.equal(cards[0].classList.contains('mini-chat-colapsado'), true);
+  assert.equal(buttons[0].attributes['aria-expanded'], 'false');
+  buttons[0].click();
+  assert.equal(cards[0].classList.contains('mini-chat-colapsado'), false);
+
+  listeners['matick:work-start']();
+  assert.equal(cards.every(card => card.classList.contains('mini-chat-colapsado')), true);
+  assert.equal(buttons.every(button => button.attributes['aria-expanded'] === 'false'), true);
+  buttons[1].click();
+  assert.equal(cards[1].classList.contains('mini-chat-colapsado'), false);
+  controller.disconnect();
+});
