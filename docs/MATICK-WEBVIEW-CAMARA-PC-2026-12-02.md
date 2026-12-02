@@ -32,7 +32,7 @@ Los registros locales de inferencia muestran uso de los grupos de modelos instal
 
 Se identificaron dos posibles retiros sin procesos activos: TabbyAPI/ExLlamaV3 (9.49 GB; la interfaz de Windows lo marca como no disponible y el código solo consulta su estado) y FreeCAD 1.1.4 (2.15 GB; los workers del proyecto apuntan a FreeCAD 26.3.0). La protección del sistema bloqueó el borrado recursivo de ambas carpetas, por lo que **siguen instaladas**. FreeCAD 26.3.0 permanece intacto.
 
-El caché general de `uv` y el registro local de inferencia se conservaron porque no se demostró que fueran prescindibles y pueden contener datos útiles o privados. No se cerraron aplicaciones ni procesos en uso.
+El caché general de `uv` y el registro local de inferencia se conservaron porque no se demostró que fueran prescindibles y pueden contener datos útiles o privados. El modelo local cargado terminó junto con Matick; para seguir usando el chat habrá que volver a cargarlo.
 
 ## Pruebas
 
@@ -41,7 +41,7 @@ El caché general de `uv` y el registro local de inferencia se conservaron porqu
 - Vista previa: 7 pruebas Node para URL segura, CSP, límites de origen y aislamiento del `iframe`.
 - Sintaxis Python y JavaScript: correcta.
 - UI Automation en la app abierta encontró las etiquetas de la pestaña WebView.
-- Cámara física: cuadro fijo y flujo continuo comprobados desde el módulo local; falta reiniciar la app y confirmar el resultado visual en su ventana.
+- Cámara física: cuadro fijo y flujo continuo comprobados desde el módulo local; falta comprobar el MJPEG dentro de la app. El cierre normal terminó el backend y el modelo local; el relanzamiento quedó bloqueado por la revisión automática ("blocked by policy"), así que hace falta abrir Matick y validar el flujo.
 
 ## Referencias revisadas
 
