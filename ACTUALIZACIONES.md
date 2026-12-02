@@ -1,4 +1,17 @@
 # Bitacora de Actualizaciones - Matick Studio LM
+
+## [2026-12-02] Navegación lateral de Chat, Trabajo, API, Nube IA y Vista web
+- Chat y Trabajo quedan como los únicos modos principales en la barra lateral.
+- API, Nube IA y Vista web aparecen como accesos laterales únicos; el monitor de API vive dentro de su vista.
+- Se conservó la navegación interna de herramientas y se quitó la duplicación de Vista web y Nube.
+- Verificación final: 6/6 pruebas de estructura e integración aprobadas; `app.js` pasó `node --check`. Se corrigió la lista explícita de recursos del servidor que daba 404 al CSS, el endpoint local responde HTTP 200 y la captura en Matick muestra Chat/Trabajo y API/Nube IA/Vista web en la barra izquierda. La instalación conservaba funciones posteriores del snapshot, por lo que se actualizaron solo los bloques de navegación y la ruta CSS del servidor.
+
+## [2026-12-02] WebView de Matick integrado con Nube IA y J.A.R.V.I.S.
+- La vista Web de Matick busca con Nube IA y abre fuentes dentro del visor aislado. Cuando Nube IA falla, usa el buscador local de Matick. Los enlaces se validan y el texto no confiable se inserta como texto.
+- J.A.R.V.I.S. solicita permiso de cámara desde su propia vista, muestra el estado real del video y conserva FFmpeg como respaldo cuando OpenCV no está disponible.
+- Se documentaron el uso local de PC, límites de verificación y dispositivos no retirados por falta de evidencia suficiente.
+- Pruebas: 15 pruebas Python y 4 de JavaScript para cámara, J.A.R.V.I.S., WebView y Nube IA; todas pasaron en el checkout de la rama. La API pública de Nube IA respondió con tres resultados. La cámara física «Web Camera» produjo un JPEG válido de 8,787 bytes desde el módulo local y el flujo se cerró al terminar. La app de escritorio no quedó abierta para verificar visualmente la búsqueda ni el video de J.A.R.V.I.S.
+
 ## [2026-11-29] Prueba aislada del flujo de exportación PDF
 - Ejecuté `pdf_matick._generar` con investigación y modelo sustituidos por respuestas deterministas, pero con composición, auditoría y escritura PDF reales.
 - El artefacto temporal se abrió con PyPDFium2: 57,087 bytes, 1 página, texto extraíble con el tema y 0 problemas de maquetación. El directorio temporal se limpió al terminar.
@@ -1511,3 +1524,20 @@ Integración en App\cloud de Matick Code con cliente OpenAI-compatible conectado
 - En el informe de 200 candidatos, las verificaciones Android 61, 64, 67, 80 y 141 no reprodujeron el fallo; 144 quedó corregido y probado. Restan 30 pruebas físicas que requieren el teléfono desbloqueado, especialmente red, archivos, voz y notificaciones.
 - Código, Gradle Wrapper y SHA-256 en `DannMorlet/Morlet-Reloj-Android`; APK firmado y checksum en la Release `v2.0.13` y Drive. La Release reporta 220,305,279 bytes y el SHA-256 del APK es `162159796525069A370B4E38F3F711A59F819383E116C2799F3E5ACAC23F1C91`.
 - Drive: [APK 2.0.13](https://drive.google.com/file/d/1ShZQpt_ZXTiVZCBvBL_KPT6b3pwVqVLb/view). GitHub: [Release 2.0.13](https://github.com/DannMorlet/Morlet-Reloj-Android/releases/tag/v2.0.13).
+
+## [2026-12-02] Más espacio en Chat y plegado de Mini Clare/Mini Leon
+- El menú de Matick ahora usa el alto disponible para desplazarse y deja que los nombres largos ocupen varias líneas; Chat y la vista inicial de Trabajo empiezan más arriba.
+- Se agregó un botón accesible en cada tarjeta de Mini Clare y Mini Leon. Al comenzar una tarea se pliegan los dos chats; cada uno se puede volver a abrir manualmente.
+- Pruebas nuevas y de navegación: 10/10 aprobadas. `mini_chats.mjs` pasó `node --check`; `server.py` pasó `python -m py_compile`.
+- Los archivos se copiaron a la instalación local. Después se abrió Matick y el servicio `127.0.0.1:8787` respondió en `/health` con HTTP 200; el HTML, `mini_chats.mjs`, `webview-preview.js`, `navegacion-principal.css` y la página J.A.R.V.I.S. también respondieron correctamente.
+- El endpoint de búsqueda integrado devolvió tres fuentes. J.A.R.V.I.S. recibió MJPEG HTTP 200 con un cuadro JPEG válido de 8,787 bytes; no se guardó la imagen. En la ventana se ven las dos tarjetas, pero falta verificar visualmente el clic de plegado, la vista previa web y el video pintado en el HUD.
+- `GET /v1/escritorio` reportó Escritorio Local activo y no aislado. No se ejecutó ninguna acción sobre otras aplicaciones; por eso el control de PC sigue sin prueba funcional de extremo a extremo.
+- El código está publicado en `feat/matick-nube-webview-camera-20261202`, en `8a7fc02812947396f5de0a5fe803d53bcc8b250c`. La rama `main` permanece intacta.
+
+## [2026-12-02] Centrado y desahogo del cuadro de escritura
+- Corregí el selector de la vista de Trabajo (`#view-workspace`), centré el cuadro dentro de su espacio real y evité que el panel derecho flotante tape el área central en ventanas compactas.
+- Las barras del compositor ahora pueden envolver sus controles en filas y las tarjetas Mini dejan un margen antes del cuadro.
+- En ventana mediana, al abrir el panel derecho este ocupa una columna propia; al cerrarlo, el área de trabajo recupera ese espacio.
+- TDD: la regresión del panel mediano dio rojo antes del CSS (11 aprobadas y 1 fallida) y verde después. Resultado final: 12/12 pruebas de layout y 18/18 con navegación; `git diff --check` limpio.
+- Instalé el CSS y actualicé solo el sello de caché a `202612027` en la copia local, sin sustituir su HTML más reciente. `/health`, `/app` y el CSS nuevo devolvieron HTTP 200.
+- Recargué Matick y comprobé la ventana nativa: el cuadro de escritura y las tarjetas de Mini Clare y Mini Leon quedan completos, con los controles distribuidos en filas y sin recorte visible.

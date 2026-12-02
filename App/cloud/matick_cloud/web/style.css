@@ -780,3 +780,27 @@ body[data-theme="dark"] .panel-toggle { background: #202327; border-color: #363a
 .qwen-npu:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
 .instalar-motor { display: block; margin: 10px auto 4px; max-width: 100%; }
+
+/* Vista web integrada con búsqueda de Nube IA */
+.webview-heading { display: flex; justify-content: space-between; align-items: flex-start; margin: 0 auto 20px; width: min(100%, 1280px); }
+.webview-heading h1 { margin-top: 8px; }
+.webview-url-form { display: flex; gap: 8px; width: min(100%, 1280px); margin: 0 auto 10px; }
+.webview-url-form input { flex: 1; }
+.webview-search-form { display: flex; gap: 8px; width: min(100%, 1280px); margin: 0 auto 8px; }
+.webview-search-form input { flex: 1; min-width: 120px; }
+.webview-search-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 8px; width: min(100%, 1280px); max-height: 190px; overflow: auto; margin: 0 auto 10px; color: var(--muted); font-size: 12px; }
+.webview-search-result { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); }
+.webview-search-result h3 { margin: 0; color: var(--ink); font-size: 13px; }
+.webview-search-result p { margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.webview-search-result small { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.webview-search-result button { align-self: flex-start; margin-top: auto; }
+.webview-files { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: min(100%, 1280px); margin: 0 auto 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.webview-files label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+.webview-files input[type="file"] { width: min(190px, 24vw); padding: 5px; font-size: 11px; }
+.webview-file-note { color: var(--muted); font-size: 11px; }
+.webview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(100%, 1280px); min-height: 42px; margin: 0 auto 8px; color: var(--muted); font-size: 12px; }
+.webview-size-controls { display: flex; gap: 7px; }
+.webview-size-controls button[aria-pressed="true"] { background: #fff3c4; border-color: #e2c75e; color: #6b5000; }
+.webview-frame-wrap { display: flex; justify-content: center; width: min(100%, 1280px); height: min(66vh, 860px); min-height: 260px; margin: 0 auto; overflow: auto; border: 1px solid var(--border); border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
+#webview-frame { width: 100%; height: 100%; border: 0; background: #fff; }
+#webview-frame.webview-frame-mobile { width: min(390px, 100%); flex: 0 0 min(390px, 100%); border-left: 1px solid var(--border); border-right: 1px solid var(--border); }

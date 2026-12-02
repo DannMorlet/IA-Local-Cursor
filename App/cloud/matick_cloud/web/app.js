@@ -94,14 +94,14 @@ function view(name, workOverride=null) {
   for(const item of document.querySelectorAll(".view"))item.classList.toggle("hidden",item.id!=="view-"+name);
   for(const item of document.querySelectorAll(".nav, .rail-button, .mode-tab")){
     const selected=item.classList.contains("mode-tab")
-      ? (state.view==="externos"?item.dataset.view==="externos":state.workMode?item.dataset.view==="workspace":item.dataset.view==="chat")
+      ? ((state.view==="workspace"||state.view==="chat")&&item.dataset.view===(state.workMode?"workspace":"chat"))
       : item.dataset.view===name;
     item.classList.toggle("active",selected);
     if(item.classList.contains("mode-tab")&&item.dataset.view)item.setAttribute("aria-pressed",String(selected));
     if((item.classList.contains("nav")||item.classList.contains("rail-button"))&&item.dataset.view)
       item.setAttribute("aria-current",selected?"page":"false");
   }
-  const vistaTitulo={workspace:"Trabajo",chat:state.workMode?"Trabajo":"Chat",models:"Modelos IA",motors:"Motores",tools:"Herramientas MCP",rags:"Conocimiento RAG",graffiti:"Graffiti",settings:"Configuración",office:"Office IA",diseno3d:"Diseño 3D",externos:"Mascota / API",openjarvis:"OpenJarvis",hermes:"Hermes",gemini:"Gemini Studio",reversa:"Reversa Studio",musica:"Música Studio IA","juegos-studio":"Creador de Juegos 3D",orquestador:"Orquestador IA"}[name]||"Trabajo";
+  const vistaTitulo={workspace:"Trabajo",chat:state.workMode?"Trabajo":"Chat",models:"Modelos IA",motors:"Motores",tools:"Herramientas MCP",rags:"Conocimiento RAG",graffiti:"Graffiti",settings:"Configuración",office:"Office IA",diseno3d:"Diseño 3D",webview:"Vista web",externos:"API",openjarvis:"OpenJarvis",hermes:"Hermes",gemini:"Gemini Studio",reversa:"Reversa Studio",musica:"Música Studio IA","juegos-studio":"Creador de Juegos 3D",orquestador:"Orquestador IA"}[name]||"Trabajo";
   $("view-name").textContent=vistaTitulo;
   document.title="Morlet · Matick Studio LM v2.0 · "+vistaTitulo;
   if(name==="diseno3d")actualizarDiseno3D();
@@ -287,7 +287,7 @@ for(const boton of document.querySelectorAll("[data-open-3d]"))boton.addEventLis
 const nubeMatick=document.getElementById("nube-matick");
 const nubeCloud=document.getElementById("nube-nav");
 if(nubeMatick){nubeMatick.textContent="Nube IA";nubeMatick.setAttribute("aria-label","Abrir ChatGPT y Google AI Studio en el navegador persistente de Matick");nubeMatick.title="Abrir o recuperar tus sesiones guardadas de ChatGPT y Google AI Studio";}
-if(nubeCloud){nubeCloud.setAttribute("aria-label","Abrir Nube Cloud en Hugging Face");nubeCloud.title="Abre la versión alojada de Matick Nube";}
+if(nubeCloud){nubeCloud.setAttribute("aria-label","Abrir Nube IA en Hugging Face");nubeCloud.title="Abre la versión en la nube de Matick Studio LM";}
 for(const boton of document.querySelectorAll("[data-externo]")){
   boton.addEventListener("click",()=>{
     const destino=boton.dataset.externo;

@@ -1,7 +1,7 @@
 """Cámara Web (Principal) conectada a la PC por DirectShow/USB.
 
 Detecta automáticamente cámaras web físicas conectadas a Windows mediante
-`tools\\ffmpeg\\bin\\ffmpeg.exe -f dshow` (priorizando cámaras USB físicas como
+OpenCV/DirectShow (con FFmpeg como respaldo, priorizando cámaras USB físicas como
 `Web Camera` por encima de cámaras virtuales como `POCO F6 (Windows Virtual Camera)`).
 
 - Configuración guardada en `datos\\configuracion\\camara-webcam.json`.
@@ -22,6 +22,8 @@ from typing import Any
 
 RAIZ = Path(__file__).resolve().parents[3]
 FFMPEG = RAIZ / "tools" / "ffmpeg" / "bin" / "ffmpeg.exe"
+OPENCV_PYTHON = RAIZ / "runtime" / "aprendizaje-local" / "venv" / "Scripts" / "python.exe"
+OPENCV_WORKER = Path(__file__).with_name("camara_opencv_worker.py")
 
 # Indicadores conocidos de cámaras virtuales de software (se dejan como respaldo secundario).
 _PATRON_VIRTUAL = re.compile(
@@ -219,6 +221,73 @@ def _etiqueta_entrada_ffmpeg(disp: dict[str, Any], lista: list[dict[str, Any]]) 
     return "video=" + disp["nombre"]
 
 
+def _opencv_disponible() -> bool:
+    """El worker usa el entorno local que ya trae OpenCV y no carga Torch en el servidor."""
+    return OPENCV_PYTHON.is_file() and OPENCV_WORKER.is_file()
+
+
+def _comando_opencv_worker(
+    disp: dict[str, Any], ancho: int, fps: int = 10, stream: bool = False
+) -> list[str]:
+    """Construye la captura OpenCV con el índice DirectShow original del dispositivo elegido."""
+    cmd = [
+        str(OPENCV_PYTHON),
+        str(OPENCV_WORKER),
+        "--device-index",
+        str(max(0, int(disp.get("orden", 0)))),
+        "--width",
+        str(max(320, min(1920, int(ancho)))),
+        "--fps",
+        str(max(1, min(30, int(fps)))),
+    ]
+    if stream:
+        cmd.append("--stream")
+    return cmd
+
+
+def _capturar_con_opencv(datos: Path, disp: dict[str, Any], ancho: int, espera: float) -> bytes:
+    """Captura un JPEG sin guardar el cuadro en disco; usa el OpenCV ya instalado en Matick."""
+    if not _opencv_disponible():
+        raise OSError("No está disponible el entorno local de OpenCV para la cámara web.")
+    try:
+        r = subprocess.run(
+            _comando_opencv_worker(disp, ancho=ancho),
+            capture_output=True,
+            timeout=max(1.0, float(espera)),
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except subprocess.TimeoutExpired:
+        raise OSError("OpenCV no recibió un cuadro de la cámara web a tiempo.") from None
+    except OSError as exc:
+        raise OSError("No pude iniciar la captura OpenCV: %s" % str(exc)[:180]) from None
+    if r.returncode != 0 or not r.stdout.startswith(b"\xff\xd8") or not r.stdout.endswith(b"\xff\xd9"):
+        detalle = _detalle_error_captura(r.stderr)
+        raise OSError("OpenCV no pudo capturar la cámara web: %s" % detalle)
+    return r.stdout
+
+
+def _detalle_error_captura(stderr: bytes | str | None) -> str:
+    """Prioriza el error de entrada de DirectShow sobre el resumen genérico de FFmpeg."""
+    if isinstance(stderr, bytes):
+        salida = stderr.decode("utf-8", "replace")
+    else:
+        salida = str(stderr or "")
+    lineas = [linea.strip() for linea in salida.splitlines() if linea.strip()]
+    if not lineas:
+        return "sin detalle"
+    causa = [
+        linea for linea in lineas
+        if re.search(
+            r"\b(error|failed|could not|unable|permission|access denied|device[^\n]{0,80}(?:busy|in use|unavailable)|"
+            r"no such|not found|timed out|input/output)\b",
+            linea,
+            re.IGNORECASE,
+        )
+    ]
+    candidatas = causa[-3:] if causa else lineas[-1:]
+    return " · ".join(linea[-180:] for linea in candidatas)[-400:]
+
+
 def estado(datos: Path, forzar: bool = False) -> str:
     """Devuelve "" si la Cámara Web (Principal) está lista, o la razón en español."""
     if not activa(datos):
@@ -264,6 +333,7 @@ def resumen_estado(datos: Path, forzar: bool = False) -> dict[str, Any]:
         "auto_detectar": bool(conf.get("auto_detectar", True)),
         "dispositivos_count": len(lista),
         "vivo_activo": VIVO.en_uso(),
+        "error_vivo": _detalle_error_captura(VIVO.error.encode("utf-8", "replace")) if VIVO.error else "",
         "en_vivo": bool(VIVO.en_uso() and tiene_cuadro),
     }
 
@@ -361,9 +431,14 @@ def cuadro_jpeg(datos: Path, ligera: bool = False, ancho: int = 1280, espera: fl
         except subprocess.TimeoutExpired:
             raise OSError("La cámara web (%s) no respondió a tiempo." % disp["nombre"]) from None
     if r.returncode != 0 or not r.stdout.startswith(b"\xff\xd8"):
-        err = (r.stderr or b"").decode("utf-8", "replace").strip().splitlines()
-        detalle = (err[-1][:200] if err else "sin detalle")
-        raise OSError("No pude capturar imagen de la cámara web (%s): %s" % (disp["nombre"], detalle))
+        detalle = _detalle_error_captura(r.stderr)
+        try:
+            return _capturar_con_opencv(datos, disp, ancho_ef, espera)
+        except OSError as exc:
+            raise OSError(
+                "No pude capturar imagen de la cámara web (%s): %s. Respaldo OpenCV: %s"
+                % (disp["nombre"], detalle, str(exc)[:180])
+            ) from None
     return r.stdout
 
 
@@ -415,6 +490,7 @@ class VideoWebcamEnVivo:
         return self._persistente.is_set() or (time.time() - self._visto) < 10.0
 
     def _bucle(self, datos: Path) -> None:
+        backend = "opencv" if _opencv_disponible() else "ffmpeg"
         while self._debe_seguir(datos):
             conf, lista, disp = _resumen_base(datos, forzar=True)
             if disp is None:
@@ -427,30 +503,33 @@ class VideoWebcamEnVivo:
             self.dispositivo_activo = disp["nombre"]
             ancho = min(int(conf.get("ancho") or 1280), 960)
             entrada = _etiqueta_entrada_ffmpeg(disp, lista)
-            cmd = [
-                str(FFMPEG),
-                "-hide_banner",
-                "-loglevel",
-                "error",
-                "-f",
-                "dshow",
-                "-rtbufsize",
-                "50M",
-                "-fflags",
-                "nobuffer",
-                "-flags",
-                "low_delay",
-                "-i",
-                entrada,
-                "-an",
-                "-vf",
-                "fps=10,scale='min(%d,iw)':-2" % ancho,
-                "-q:v",
-                "5",
-                "-f",
-                "mjpeg",
-                "pipe:1",
-            ]
+            if backend == "opencv":
+                cmd = _comando_opencv_worker(disp, ancho=ancho, fps=10, stream=True)
+            else:
+                cmd = [
+                    str(FFMPEG),
+                    "-hide_banner",
+                    "-loglevel",
+                    "error",
+                    "-f",
+                    "dshow",
+                    "-rtbufsize",
+                    "50M",
+                    "-fflags",
+                    "nobuffer",
+                    "-flags",
+                    "low_delay",
+                    "-i",
+                    entrada,
+                    "-an",
+                    "-vf",
+                    "fps=10,scale='min(%d,iw)':-2" % ancho,
+                    "-q:v",
+                    "5",
+                    "-f",
+                    "mjpeg",
+                    "pipe:1",
+                ]
             proc = subprocess.Popen(
                 cmd,
                 stdout=subprocess.PIPE,
@@ -459,6 +538,7 @@ class VideoWebcamEnVivo:
             )
             with self._lock:
                 self._proc = proc
+                numero_inicio = self._num
             buf = b""
             try:
                 while self._debe_seguir(datos):
@@ -491,7 +571,14 @@ class VideoWebcamEnVivo:
                 except Exception:  # noqa: BLE001
                     err = ""
                 if err.strip():
-                    self.error = err.strip()[-200:]
+                    self.error = _detalle_error_captura(err)
+            with self._lock:
+                recibio_cuadro = self._num > numero_inicio
+            if not recibio_cuadro:
+                if backend == "opencv":
+                    backend = "ffmpeg"
+                elif _opencv_disponible():
+                    backend = "opencv"
             if self._debe_seguir(datos):
                 time.sleep(1.2)
         self.dispositivo_activo = ""

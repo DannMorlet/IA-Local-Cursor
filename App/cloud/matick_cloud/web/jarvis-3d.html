@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>J.A.R.V.I.S. Mark 59 · Control 3D por Gestos · Matick</title>
 <link rel="icon" type="image/png" href="/app/matick-logo.png">
-<link rel="stylesheet" href="/app/jarvis-3d.css?v=20261126-mark59-2">
+<link rel="stylesheet" href="/app/jarvis-3d.css?v=20261201-holo-hidden1">
 </head>
 <body>
 <div class="hud-bg" aria-hidden="true"></div>
@@ -24,7 +24,7 @@
   </div>
   <div class="hud-top-actions">
     <button type="button" class="hud-btn" id="btn-voz" title="Activar comandos de voz (Hey Jarvis / Imprimir)">🎙 Voz: Apagada</button>
-    <button type="button" class="hud-btn" id="btn-camara" aria-pressed="true">📷 Webcam</button>
+    <button type="button" class="hud-btn" id="btn-camara" aria-pressed="false">📷 Webcam: Apagada</button>
     <button type="button" class="hud-btn" id="btn-holo" aria-pressed="true">◈ Holograma</button>
     <button type="button" class="hud-btn" id="btn-cfg-imp">⚙ Impresora</button>
     <a class="hud-btn hud-back" href="/app">← Volver a Matick</a>
@@ -105,6 +105,21 @@
       </div>
     </div>
   </section>
+<section class="hud-panel hud-chat" aria-label="Asistente de Matick">
+  <div class="panel-head">
+    <h2>ASISTENTE MATICK</h2>
+    <span class="hud-tag">Chat · Trabajo · Herramientas</span>
+  </div>
+  <div id="jarvis-chat-messages" class="jarvis-chat-messages" role="log" aria-live="polite" aria-relevant="additions">
+    <div class="jarvis-chat-empty">Pídeme ayuda con Matick. Las cuentas y conectores externos deben estar configurados.</div>
+  </div>
+  <form id="jarvis-chat-form" class="jarvis-chat-form">
+    <label class="sr-only" for="jarvis-chat-input">Mensaje para el asistente de Matick</label>
+    <textarea id="jarvis-chat-input" rows="1" maxlength="8000" placeholder="Dime qué necesitas… (Enter envía, Shift + Enter agrega línea)"></textarea>
+    <button id="jarvis-chat-send" class="hud-btn-primary" type="submit">Enviar</button>
+  </form>
+  <div id="jarvis-chat-status" class="jarvis-chat-status" role="status">Usa las capacidades y herramientas disponibles en Matick.</div>
+</section>
 </main>
 
 <dialog id="dlg-impresora" class="hud-dialog" aria-labelledby="dlg-imp-titulo">
@@ -148,6 +163,6 @@
   </form>
 </dialog>
 
-<script type="module" src="/app/jarvis-3d.js?v=20261126-mark59-2"></script>
+<script type="module" src="/app/jarvis-3d.js?v=20261201-node-transforms1"></script>
 </body>
 </html>
