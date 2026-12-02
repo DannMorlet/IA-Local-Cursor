@@ -4,7 +4,7 @@
 - Chat y Trabajo quedan como los únicos modos principales en la barra lateral.
 - API, Nube IA y Vista web aparecen como accesos laterales únicos; el monitor de API vive dentro de su vista.
 - Se conservó la navegación interna de herramientas y se quitó la duplicación de Vista web y Nube.
-- Verificación: 3/3 pruebas de estructura aprobadas contra el checkout y contra la instalación local; `app.js` pasó `node --check`. La instalación conservaba funciones posteriores del snapshot, por lo que se actualizaron solo los bloques de navegación.
+- Verificación final: 6/6 pruebas de estructura e integración aprobadas; `app.js` pasó `node --check`. Se corrigió la lista explícita de recursos del servidor que daba 404 al CSS, el endpoint local responde HTTP 200 y la captura en Matick muestra Chat/Trabajo y API/Nube IA/Vista web en la barra izquierda. La instalación conservaba funciones posteriores del snapshot, por lo que se actualizaron solo los bloques de navegación y la ruta CSS del servidor.
 
 ## [2026-12-02] WebView de Matick integrado con Nube IA y J.A.R.V.I.S.
 - La vista Web de Matick busca con Nube IA y abre fuentes dentro del visor aislado. Cuando Nube IA falla, usa el buscador local de Matick. Los enlaces se validan y el texto no confiable se inserta como texto.
