@@ -20,6 +20,31 @@ test('Chat y Trabajo usan el espacio superior de la referencia', () => {
   assert.match(navCss, /#view-chat:not\(\.hidden\)\s*\{[^}]*padding-top:\s*12px;/s);
 });
 
+test('el cuadro de escritura de Inicio y Chat permanece centrado y limitado al área útil', () => {
+  const centered = navCss.match(/body #view-home \.home-center,\s*body #view-chat \.conversation,\s*body #view-chat \.composer\s*\{([^}]+)\}/s);
+  assert.ok(centered, 'Inicio, conversación y cuadro de escritura deben compartir una columna centrada');
+  assert.match(centered[1], /width:\s*min\(100%,\s*1120px\);/);
+  assert.match(centered[1], /max-width:\s*100%;/);
+  assert.match(centered[1], /margin-inline:\s*auto;/);
+});
+
+test('los controles del cuadro de escritura se acomodan en varias filas sin encimarse', () => {
+  const bottom = navCss.match(/body #view-chat \.composer-bottom\s*\{([^}]+)\}/s);
+  const controls = navCss.match(/body #view-chat \.composer-controls\s*\{([^}]+)\}/s);
+  assert.ok(bottom && controls, 'faltan reglas de distribución del compositor de Chat');
+  assert.match(bottom[1], /flex-wrap:\s*wrap;/);
+  assert.match(controls[1], /min-width:\s*0;/);
+  assert.match(controls[1], /flex-wrap:\s*wrap;/);
+  assert.match(controls[1], /gap:\s*8px;/);
+});
+
+test('en ventanas compactas se reserva el centro para escribir y se oculta el panel lateral derecho', () => {
+  const compact = navCss.match(/@media\s*\(max-width:\s*1100px\)\s*\{([^}]+)\}/s);
+  assert.ok(compact, 'falta un acomodo para ventanas donde el panel central se comprime');
+  assert.match(compact[1], /grid-template-columns:\s*53px 210px minmax\(0,\s*1fr\);/);
+  assert.match(compact[1], /\.rightbar\s*\{\s*display:\s*none;/);
+});
+
 test('carga el controlador de Mini Clare y Mini Leon desde el servidor local', () => {
   assert.match(html, /mini_chats\.mjs\?v=\d{8}-[a-z0-9]+/);
   assert.ok(/["']\/app\/mini_chats\.mjs["']\s*:\s*\(\s*["']mini_chats\.mjs["']\s*,\s*["']text\/javascript; charset=utf-8["']\s*\)/.test(server), 'el servidor debe publicar el controlador de chats mini');
