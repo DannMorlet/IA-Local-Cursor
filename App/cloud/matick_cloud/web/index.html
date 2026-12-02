@@ -4,7 +4,7 @@
 <meta name="color-scheme" content="light">
 <title>Morlet · Matick Studio LM v2.0 · Trabajo</title>
 <link rel="icon" type="image/png" href="/app/matick-logo.png">
-<link rel="stylesheet" href="/app/style.css?v=20261113-seguir1">
+<link rel="stylesheet" href="/app/style.css?v=20261202-nube-web1">
 <link rel="stylesheet" href="/app/clare.css?v=20261123-claresize1">
 <link rel="stylesheet" href="/app/diseno3d.css?v=20261127-mem3d2"><link rel="stylesheet" href="/app/visor3d.css?v=20261120-3d2">
 <link rel="stylesheet" href="/app/tema.css?v=20261128-objetivo-perfil1"><link rel="stylesheet" href="/app/vertical.css?v=20261121-clareopt2"><link rel="stylesheet" href="/app/agentes.css?v=20261119-aglive1"><link rel="stylesheet" href="/app/claude.css?v=20261120-juegosia1"><link rel="stylesheet" href="/app/openjarvis.css?v=20261116-imagenes1"><link rel="stylesheet" href="/app/hermes.css?v=20261117-hermes1"><link rel="stylesheet" href="/app/gemini.css?v=20261119-gemini2"><link rel="stylesheet" href="/app/reversa.css?v=20261116-reversa2"><link rel="stylesheet" href="/app/musica.css?v=20261126-musica2"><link rel="stylesheet" href="/app/juegos-studio.css?v=20261127-fc1"><link rel="stylesheet" href="/app/orquestador.css?v=20261127-orq2"><link rel="stylesheet" href="/app/graffiti.css?v=20261118-graffiti2"><link rel="stylesheet" href="/app/office.css?v=20261127-mem3d1"><link rel="stylesheet" href="/app/orden.css?v=20261127-ux2"><link rel="stylesheet" href="/app/compositor_pro.css?v=20261129-esfuerzo2"><link rel="stylesheet" href="/app/consola-panel.css?v=20261123-consola2"><link rel="stylesheet" href="/app/panel-claude.css?v=20261124-panel3">
@@ -19,6 +19,7 @@
     <button type="button" data-view="motors" class="rail-button" aria-label="Motores" title="Motores"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></svg></button>
     <button type="button" data-view="tools" class="rail-button" aria-label="Herramientas MCP" title="Herramientas MCP"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a2 2 0 1 0 2.8 2.8l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.8-2.8 2.3-2.3Z"/></svg></button>
     <button type="button" data-view="rags" class="rail-button" aria-label="Conocimiento RAG" title="Conocimiento RAG">▤</button>
+    <button type="button" data-view="webview" class="rail-button" aria-label="Vista previa web" title="Vista previa web dentro de Matick">▣</button>
     <button type="button" data-view="graffiti" class="rail-button" aria-label="Mapa Graffiti" title="Mapa de conocimiento Graffiti">◉</button>
     <span class="rail-sep" aria-hidden="true"></span>
     <button type="button" id="office-rail" data-view="office" class="rail-button" aria-label="Office IA" title="Office IA: GenOffice, HermesOffice y OfficeCLI"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.5H7a2.5 2.5 0 0 0-2.5 2.5v14A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V8L14 2.5Z"/><path d="M14 2.5V8h5.5"/><path d="M8.5 13h7M8.5 16.5h5"/></svg></button>
@@ -54,6 +55,7 @@
       <button class="nav" data-view="motors"><span class="nav-ico" aria-hidden="true">⚡</span> <span>Motores</span></button>
       <button class="nav" data-view="tools"><span class="nav-ico" aria-hidden="true">🛠</span> <span>Herramientas MCP</span></button>
       <button class="nav" data-view="rags"><span class="nav-ico" aria-hidden="true">▤</span> <span>Conocimiento RAG</span></button>
+      <button class="nav" data-view="webview"><span class="nav-ico" aria-hidden="true">▣</span> <span>Vista previa web</span></button>
       <button class="nav" data-view="graffiti" aria-label="Graffiti" title="Mapa y consultas del proyecto"><span class="nav-ico" aria-hidden="true">◉</span> <span>Graffiti · Mapa</span></button>
       <span class="side-group-label">Estudios y agentes</span>
       <button type="button" id="office-sidebar" data-view="office" class="nav" aria-label="Office IA" title="GenOffice, HermesOffice y OfficeCLI"><span class="nav-ico" aria-hidden="true">📄</span> <span>Office IA</span></button>
@@ -75,7 +77,7 @@
       <button type="button" id="matick-link-nav" class="nav" title="Abrir ajustes de Matick Link" aria-label="Matick Link"><span class="nav-ico" aria-hidden="true">▣</span> <span>Matick Link</span></button>
       <button type="button" class="nav manguito-boton" title="Abrir Manguito"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7c-3 1-4 4-3.4 7.1.7 3.6 3.1 5.9 6.2 5.9 3.4 0 6.6-3.5 7-7 .4-3.1-1.1-5.5-4.1-6.3C11.9 6.2 10 6.4 8 7Z"/><path d="M11 7c-.2-2.3 1.2-4 3.3-4.5M12.5 4.7c1.5-.9 3.1-.8 4.4.2-1.5 1.1-3 1-4.4-.2Z"/></svg> <span>Manguito</span></button>
       <a class="nav game-300hz-nav" href="/app/game-300hz" aria-label="Panel Game 300 Hz" title="Control y telemetría de juego"><span class="nav-ico" aria-hidden="true">🎮</span> <span>Game 300 Hz</span></a>
-      <a class="nav jarvis-3d-nav" href="/app/jarvis-3d" aria-label="HUD J.A.R.V.I.S. Mark 59" title="Control por gestos, holograma 3D e impresora 3D"><span class="nav-ico" aria-hidden="true">🤖</span> <span>Mark 59 · 3D Gestos</span></a>
+      <a class="nav jarvis-3d-nav" href="/app/jarvis-3d" target="_blank" rel="noopener" aria-label="HUD J.A.R.V.I.S. Mark 59" title="Control por gestos, holograma 3D e impresora 3D"><span class="nav-ico" aria-hidden="true">🤖</span> <span>Mark 59 · 3D Gestos</span></a>
       <button type="button" id="ojo-sidebar" class="nav ojo-boton" aria-label="Ojo de Dios" title="Ojo de Dios"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Ojo de Dios</span></button>
       <button type="button" id="clare-sidebar" class="nav"><img class="nav-face" src="/app/mini-clare-cara.png" alt="" width="20" height="20" draggable="false"> <span>Mini Clare</span></button>
     </nav>
@@ -715,6 +717,36 @@
       <div class="conversation" id="conversation" aria-live="polite"><div class="welcome"><span class="mini-logo">◈</span><h2>Matick está listo cuando tú lo estés.</h2><p>Selecciona un modelo y escribe tu primera instrucción.</p></div></div>
       <form class="composer" id="chat-form"><label class="sr-only" for="prompt">Escribe a Matick</label><textarea id="prompt" rows="3" placeholder="Escribe a Matick…   Enter envía · Shift + Enter nueva línea · /compact resume el contexto" maxlength="520000" required></textarea><div class="composer-bottom"><div class="composer-controls"><span id="model-chip">Modelo sin seleccionar</span><button type="button" class="mode-control" id="chat-web-toggle" aria-pressed="false" title="Consulta internet en modo Chat normal (solo lectura, rápido y seguro)">🌐 Buscar web</button><button type="button" class="mode-control" id="reasoning-toggle" aria-pressed="false" title="Activa herramientas locales completas (modo Trabajo)">Trabajo · apagado</button><label class="mode-control approval-control" for="approval-mode">Aprobación <select id="approval-mode" aria-label="Modo de aprobación"><option value="ask">Pedir aprobación</option><option value="smart">Aprobar por mí</option><option value="automatic">Ejecutar automáticamente</option><option value="full">Acceso completo</option></select></label></div><button type="submit" class="send-circle" id="send-chat" aria-label="Enviar" title="Enviar (Enter)"><svg class="send-plane" viewBox="0 0 24 24" aria-hidden="true"><path class="plane-top" d="M3.2 4.1c-.5-.9.4-1.9 1.4-1.5l16.6 8.2c.9.4.9 1.7 0 2.1L12 12 3.9 11 3.2 4.1z"/><path class="plane-bottom" d="M3.9 13 12 12l9.2.9-16.6 8.3c-1 .5-1.9-.6-1.4-1.5l.7-6.7z"/></svg></button></div><p class="composer-note" id="composer-mode-note">Chat: conversación rápida y búsqueda web cuando haga falta. Trabajo: ejecuta tareas con herramientas y habilidades; puedes cambiar de modo en cualquier momento.</p></form>
     </section>
+    <section class="view hidden" id="view-webview" aria-labelledby="webview-title">
+      <div class="morlet-view-badge" aria-hidden="true">MORLET · MATICK STUDIO LM v2.0 · VISTA PREVIA WEB</div>
+      <div class="webview-heading">
+        <div><div class="eyebrow">NUBE IA · PROYECTOS WEB</div><h1 id="webview-title">Vista previa web</h1><p>Busca con Nube IA, abre fuentes dentro de Matick o revisa tus páginas y archivos locales.</p></div>
+      </div>
+      <form class="webview-url-form" id="webview-url-form">
+        <label class="sr-only" for="webview-url">Dirección de la página</label>
+        <input id="webview-url" type="text" inputmode="url" autocomplete="url" placeholder="https://… o http://localhost:3000" aria-label="Dirección de la página">
+        <button class="primary" type="submit">Abrir</button>
+        <button class="ghost" type="button" id="webview-reload">↻ Actualizar</button>
+      </form>
+      <form class="webview-search-form" id="webview-search-form">
+        <label class="sr-only" for="webview-search-query">Buscar en la Web con Nube IA</label>
+        <input id="webview-search-query" type="search" maxlength="300" placeholder="Buscar en la Web con Nube IA…" aria-label="Buscar en la Web con Nube IA">
+        <button class="primary" type="submit" id="webview-search-button">Buscar con Nube IA</button>
+      </form>
+      <div id="webview-search-results" class="webview-search-results" aria-live="polite"></div>
+      <div class="webview-files" aria-label="Cargar archivos de vista previa">
+        <label>HTML <input id="webview-html-file" type="file" accept=".html,.htm,text/html"></label>
+        <label>CSS <input id="webview-css-file" type="file" accept=".css,text/css"></label>
+        <label>JavaScript <input id="webview-js-file" type="file" accept=".js,.mjs,text/javascript"></label>
+        <button type="button" class="ghost" id="webview-render-files">Previsualizar archivos</button>
+        <span class="webview-file-note">Hasta 2 MB por archivo. La vista local está aislada de Matick.</span>
+      </div>
+      <div class="webview-toolbar" role="toolbar" aria-label="Tamaño de la vista previa">
+        <span id="webview-status" role="status" aria-live="polite">Escribe una dirección web o carga un archivo HTML.</span>
+        <span class="webview-size-controls"><button type="button" class="ghost" id="webview-desktop" aria-pressed="true">Escritorio</button><button type="button" class="ghost" id="webview-mobile" aria-pressed="false">Móvil</button></span>
+      </div>
+      <div class="webview-frame-wrap"><iframe id="webview-frame" title="Vista previa aislada del proyecto web" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>
+    </section>
     <section class="view hidden" id="view-models">
       <div class="morlet-view-badge" aria-hidden="true">MORLET · MATICK STUDIO LM v2.0 · MODELOS IA</div>
       <div class="section-heading top hub-top-head">
@@ -1223,7 +1255,7 @@
           <article class="design3d-card"><div class="design3d-icon">✦</div><h2>Blender</h2><p>Modelado, animación y renderizado 3D. Gratuito y de código abierto.</p><small id="design3d-blender-status">Consultando instalación…</small><button class="primary" type="button" data-open-3d="blender">Abrir Blender</button></article>
           <article class="design3d-card"><div class="design3d-icon">⌑</div><h2>FreeCAD</h2><p>Diseña piezas y ensamblajes paramétricos. Gratuito y de código abierto.</p><small id="design3d-freecad-status">Consultando instalación…</small><button class="primary" type="button" data-open-3d="freecad">Abrir FreeCAD</button></article>
           <article class="design3d-card"><div class="design3d-icon">◈</div><h2>Solid Edge</h2><p>CAD de Siemens. Community Edition es gratuita para proyectos personales no comerciales.</p><small>Software propietario · la descarga y licencia las proporciona Siemens</small><a class="design3d-link" href="https://resources.sw.siemens.com/en-US/download-solid-edge-community-edition/" target="_blank" rel="noopener noreferrer">Obtener en Siemens ↗</a></article>
-          <article class="design3d-card"><div class="design3d-icon">🤖</div><h2>J.A.R.V.I.S. Mark 59 · Gestos 3D</h2><p>Explora hologramas 3D, gira modelos con tus manos frente a la webcam y envíalos directo a tu impresora 3D.</p><small>Seguimiento local 0 VRAM · Cámara del recinto y voz en español</small><a class="design3d-link" href="/app/jarvis-3d">Abrir HUD Mark 59 ↗</a></article>
+          <article class="design3d-card"><div class="design3d-icon">🤖</div><h2>J.A.R.V.I.S. Mark 59 · Gestos 3D</h2><p>Explora hologramas 3D, gira modelos con tus manos frente a la webcam y envíalos directo a tu impresora 3D.</p><small>Seguimiento local 0 VRAM · Cámara del recinto y voz en español</small><a class="design3d-link" href="/app/jarvis-3d" target="_blank" rel="noopener">Abrir HUD Mark 59 ↗</a></article>
         </div>
         <p class="design3d-note" id="design3d-note" role="status">Las aplicaciones se abren en su propia ventana; los programas portátiles están en la carpeta de Matick.</p>
         <div id="design3d-gallery" class="design3d-gallery"></div>
@@ -1514,4 +1546,4 @@
     </div>
   </form>
   <pre id="tal-respuesta" class="sr-only" aria-live="polite"></pre>
-</dialog></body></html>
+</dialog><script src="/app/webview-preview.js?v=20261202-nube-web1" defer></script></body></html>

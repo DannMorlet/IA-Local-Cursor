@@ -11960,8 +11960,20 @@ class MatickHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(payload)
             return
+        if route.path == "/v1/web/nube/buscar":
+            consulta_web_nube = (parse_qs(route.query).get("q") or [""])[0]
+            try:
+                from . import web_nube
+                datos_web_nube = web_nube.buscar(consulta_web_nube, fallback=_buscar_web_rapido_chat)
+                self._respond(HTTPStatus.OK, datos_web_nube)
+            except ValueError as exc:
+                self._respond(HTTPStatus.BAD_REQUEST, {"error": str(exc)[:240]})
+            except RuntimeError as exc:
+                self._respond(HTTPStatus.BAD_GATEWAY, {"error": str(exc)[:240]})
+            return
         web_routes = {"/app": ("index.html", "text/html; charset=utf-8"),
                       "/app/app.js": ("app.js", "text/javascript; charset=utf-8"),
+                      "/app/webview-preview.js": ("webview-preview.js", "text/javascript; charset=utf-8"),
                       "/app/explorar.js": ("explorar.js", "text/javascript; charset=utf-8"),
                       "/app/chat_payload.mjs": ("chat_payload.mjs", "text/javascript; charset=utf-8"),
                       "/app/style.css": ("style.css", "text/css; charset=utf-8"),
@@ -12576,7 +12588,7 @@ class MatickHandler(BaseHTTPRequestHandler):
             self._respond(HTTPStatus.OK, {"service": "matick-studio-lm-cloud", "version": __version__, "status": "ok"})
             return
 
-        if route.path not in {"/v1/diseno-3d", "/v1/diseno-3d/proyectos", "/v1/diseno-3d/memoria", "/v1/pdf/memoria", "/v1/office", "/v1/openjarvis", "/v1/hermes", "/v1/gemini", "/v1/gemini/investigacion", "/v1/gemini/archivo", "/v1/reversa", "/v1/musica", "/v1/musica/sesion", "/v1/musica/trabajo", "/v1/musica/archivo", "/v1/musica/memoria", "/v1/juegos-studio", "/v1/juegos-studio/juego", "/v1/juegos-studio/trabajo", "/v1/juegos-studio/archivo", "/v1/graffiti", "/v1/graffiti/map", "/v1/ideas", "/v1/status", "/v1/externos", "/v1/events", "/v1/capabilities", "/v1/models", "/v1/models/hf", "/v1/models/settings", "/v1/freellmapi/models", "/v1/tasks", "/v1/security/settings", "/v1/rags", "/v1/mascota/escritorio", "/v1/audio/estado", "/v1/audio/grabacion", "/v1/en-vivo", "/v1/herramientas", "/v1/habilidades", "/v1/agentes", "/v1/escritorio", "/v1/enlace-movil", "/v1/celular", "/v1/conectores", "/v1/matick-code", "/v1/sugerencia", "/v1/traducir", "/v1/objetivo", "/v1/esfuerzo", "/v1/permiso", "/v1/api/info", "/v1/discord", "/v1/muse/bitacora", "/v1/muse/estado", "/muse/openapi.json", "/muse/health", "/muse/v1/status", "/muse/v1/models", "/muse/v1/esfuerzo", "/muse/v1/monitor", "/muse/v1/en-vivo", "/muse/v1/pantalla", "/muse/v1/en-vivo/stream", "/muse/v1/sistema", "/muse/v1/bitacora", "/muse/v1/avisos", "/muse/v1/juego", "/muse/v1/objetivos", "/muse/v1/archivos/recibidos", "/muse/v1/mascota/dialogo", "/muse/v1/mascota/dialogo/stream", "/muse/v1/hf", "/muse/v1/interruptores", "/muse/v1/energia", "/muse/v1/webcam", "/muse/v1/escritorio", "/muse/v1/escritorio/captura", "/muse/v1/escritorio/stream", "/muse/v1/escritorio/ventanas", "/muse/v1/herramientas", "/muse/v1/buzon", "/v1/muse/buzon", "/v1/gemma", "/v1/chispa", "/v1/conversaciones", "/v1/voz", "/v1/medios", "/v1/game/state", "/v1/game/ia", "/v1/juegos/vision-ui", "/v1/higgsfield", "/v1/rendimiento", "/v1/pdf/vivo", "/v1/sesiones-api", "/v1/orquestador/estado"}:
+        if route.path not in {"/v1/diseno-3d", "/v1/diseno-3d/proyectos", "/v1/diseno-3d/memoria", "/v1/pdf/memoria", "/v1/office", "/v1/openjarvis", "/v1/hermes", "/v1/gemini", "/v1/gemini/investigacion", "/v1/gemini/archivo", "/v1/reversa", "/v1/musica", "/v1/musica/sesion", "/v1/musica/trabajo", "/v1/musica/archivo", "/v1/musica/memoria", "/v1/juegos-studio", "/v1/juegos-studio/juego", "/v1/juegos-studio/trabajo", "/v1/juegos-studio/archivo", "/v1/graffiti", "/v1/graffiti/map", "/v1/ideas", "/v1/status", "/v1/externos", "/v1/events", "/v1/capabilities", "/v1/models", "/v1/models/hf", "/v1/models/settings", "/v1/freellmapi/models", "/v1/tasks", "/v1/security/settings", "/v1/rags", "/v1/mascota/escritorio", "/v1/audio/estado", "/v1/audio/grabacion", "/v1/en-vivo", "/v1/herramientas", "/v1/habilidades", "/v1/agentes", "/v1/escritorio", "/v1/enlace-movil", "/v1/celular", "/v1/conectores", "/v1/matick-code", "/v1/sugerencia", "/v1/traducir", "/v1/objetivo", "/v1/esfuerzo", "/v1/permiso", "/v1/api/info", "/v1/discord", "/v1/muse/bitacora", "/v1/muse/estado", "/muse/openapi.json", "/muse/health", "/muse/v1/status", "/muse/v1/models", "/muse/v1/esfuerzo", "/muse/v1/monitor", "/muse/v1/en-vivo", "/muse/v1/pantalla", "/muse/v1/en-vivo/stream", "/muse/v1/sistema", "/muse/v1/bitacora", "/muse/v1/avisos", "/muse/v1/juego", "/muse/v1/objetivos", "/muse/v1/archivos/recibidos", "/muse/v1/mascota/dialogo", "/muse/v1/mascota/dialogo/stream", "/muse/v1/hf", "/muse/v1/interruptores", "/muse/v1/energia", "/muse/v1/webcam", "/muse/v1/escritorio", "/muse/v1/escritorio/captura", "/muse/v1/escritorio/stream", "/muse/v1/escritorio/ventanas", "/muse/v1/herramientas", "/muse/v1/buzon", "/v1/muse/buzon", "/v1/gemma", "/v1/chispa", "/v1/conversaciones", "/v1/voz", "/v1/medios", "/v1/game/state", "/v1/game/ia", "/v1/juegos/vision-ui", "/v1/higgsfield", "/v1/rendimiento", "/v1/pdf/vivo", "/v1/sesiones-api", "/v1/orquestador/estado", "/v1/jarvis3d/estado", "/v1/jarvis3d/modelos", "/v1/jarvis3d/track"}:
             self._respond(HTTPStatus.NOT_FOUND, {"error": "Ruta no encontrada"})
             return
 

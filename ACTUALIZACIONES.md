@@ -1,4 +1,11 @@
 # Bitacora de Actualizaciones - Matick Studio LM
+
+## [2026-12-02] WebView de Matick integrado con Nube IA y J.A.R.V.I.S.
+- La vista Web de Matick busca con Nube IA y abre fuentes dentro del visor aislado. Cuando Nube IA falla, usa el buscador local de Matick. Los enlaces se validan y el texto no confiable se inserta como texto.
+- J.A.R.V.I.S. solicita permiso de cámara desde su propia vista, muestra el estado real del video y conserva FFmpeg como respaldo cuando OpenCV no está disponible.
+- Se documentaron el uso local de PC, límites de verificación y dispositivos no retirados por falta de evidencia suficiente.
+- Pruebas: 15 pruebas Python y 4 de JavaScript para cámara, J.A.R.V.I.S., WebView y Nube IA; todas pasaron en el checkout de la rama. La API pública de Nube IA respondió con tres resultados. La cámara física «Web Camera» produjo un JPEG válido de 8,787 bytes desde el módulo local y el flujo se cerró al terminar. La app de escritorio no quedó abierta para verificar visualmente la búsqueda ni el video de J.A.R.V.I.S.
+
 ## [2026-11-29] Prueba aislada del flujo de exportación PDF
 - Ejecuté `pdf_matick._generar` con investigación y modelo sustituidos por respuestas deterministas, pero con composición, auditoría y escritura PDF reales.
 - El artefacto temporal se abrió con PyPDFium2: 57,087 bytes, 1 página, texto extraíble con el tema y 0 problemas de maquetación. El directorio temporal se limpió al terminar.

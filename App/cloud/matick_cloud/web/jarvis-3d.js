@@ -1,6 +1,230 @@
+// Parser GLB aislado para probar y transformar las mallas según la escena activa.
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.MatickJarvisGlb = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  const COMPONENTES = {
+    5120: { bytes: 1, read: "getInt8", signed: true, max: 127 },
+    5121: { bytes: 1, read: "getUint8", signed: false, max: 255 },
+    5122: { bytes: 2, read: "getInt16", signed: true, max: 32767 },
+    5123: { bytes: 2, read: "getUint16", signed: false, max: 65535 },
+    5125: { bytes: 4, read: "getUint32", signed: false, max: 4294967295 },
+    5126: { bytes: 4, read: "getFloat32", signed: null, max: null },
+  };
+  const COMPONENTES_TIPO = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16 };
+
+  function multiply4(a, b) {
+    const out = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        out[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1]
+          + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+      }
+    }
+    return out;
+  }
+
+  function nodeMatrix(node) {
+    if (Array.isArray(node.matrix) && node.matrix.length === 16) return new Float32Array(node.matrix);
+    const t = node.translation || [0, 0, 0];
+    const q = node.rotation || [0, 0, 0, 1];
+    const s = node.scale || [1, 1, 1];
+    const x = q[0], y = q[1], z = q[2], w = q[3];
+    return new Float32Array([
+      (1 - 2 * (y * y + z * z)) * s[0], (2 * (x * y + z * w)) * s[0], (2 * (x * z - y * w)) * s[0], 0,
+      (2 * (x * y - z * w)) * s[1], (1 - 2 * (x * x + z * z)) * s[1], (2 * (y * z + x * w)) * s[1], 0,
+      (2 * (x * z + y * w)) * s[2], (2 * (y * z - x * w)) * s[2], (1 - 2 * (x * x + y * y)) * s[2], 0,
+      t[0], t[1], t[2], 1,
+    ]);
+  }
+
+  function point(m, x, y, z) {
+    const w = m[3] * x + m[7] * y + m[11] * z + m[15] || 1;
+    return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w,
+      (m[1] * x + m[5] * y + m[9] * z + m[13]) / w,
+      (m[2] * x + m[6] * y + m[10] * z + m[14]) / w];
+  }
+
+  function transformNormal(m, x, y, z) {
+    const a = m[0], b = m[4], c = m[8];
+    const d = m[1], e = m[5], f = m[9];
+    const g = m[2], h = m[6], i = m[10];
+    const c00 = e * i - f * h, c01 = f * g - d * i, c02 = d * h - e * g;
+    const c10 = c * h - b * i, c11 = a * i - c * g, c12 = b * g - a * h;
+    const c20 = b * f - c * e, c21 = c * d - a * f, c22 = a * e - b * d;
+    const det = a * c00 + b * c01 + c * c02;
+    const divisor = Math.abs(det) > 1e-12 ? det : 1;
+    let nx = (c00 * x + c01 * y + c02 * z) / divisor;
+    let ny = (c10 * x + c11 * y + c12 * z) / divisor;
+    let nz = (c20 * x + c21 * y + c22 * z) / divisor;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    return [nx, ny, nz];
+  }
+
+  function parseGlb(buffer) {
+    const dv = new DataView(buffer);
+    if (dv.byteLength < 20 || dv.getUint32(0, true) !== 0x46546c67 || dv.getUint32(4, true) !== 2) {
+      throw new Error("GLB inválido");
+    }
+    let offset = 12, gltf = null, bin = null;
+    while (offset + 8 <= dv.byteLength) {
+      const length = dv.getUint32(offset, true), type = dv.getUint32(offset + 4, true), start = offset + 8;
+      const end = start + length;
+      if (end > dv.byteLength) throw new Error("Chunk GLB incompleto");
+      if (type === 0x4e4f534a) gltf = JSON.parse(new TextDecoder("utf-8").decode(new Uint8Array(buffer, start, length)).trim());
+      else if (type === 0x004e4942) bin = new DataView(buffer, start, length);
+      offset = start + ((length + 3) & ~3);
+    }
+    if (!gltf || !bin) throw new Error("GLB sin geometría binaria");
+
+    function readAccessor(index) {
+      const accessor = gltf.accessors?.[index];
+      const view = accessor && gltf.bufferViews?.[accessor.bufferView];
+      const component = accessor && COMPONENTES[accessor.componentType];
+      if (!accessor || !view || !component || view.buffer !== undefined && view.buffer !== 0) {
+        throw new Error("Accessor GLB no compatible");
+      }
+      const width = COMPONENTES_TIPO[accessor.type];
+      if (!width) throw new Error("Tipo de accessor GLB no compatible");
+      const stride = view.byteStride || width * component.bytes;
+      const base = (view.byteOffset || 0) + (accessor.byteOffset || 0);
+      if (base + Math.max(0, accessor.count - 1) * stride + width * component.bytes > bin.byteLength) {
+        throw new Error("Accessor GLB fuera del bloque binario");
+      }
+      const output = component.read === "getUint32" ? new Uint32Array(accessor.count * width)
+        : new Float32Array(accessor.count * width);
+      for (let row = 0; row < accessor.count; row++) {
+        for (let col = 0; col < width; col++) {
+          const at = base + row * stride + col * component.bytes;
+          let value = bin[component.read](at, true);
+          if (accessor.normalized && component.signed !== null) {
+            value = component.signed ? Math.max(value / component.max, -1) : value / component.max;
+          }
+          output[row * width + col] = value;
+        }
+      }
+      return output;
+    }
+
+    function parseMesh(meshIndex, world) {
+      const mesh = gltf.meshes?.[meshIndex];
+      if (!mesh) throw new Error("Malla GLB inexistente");
+      const output = [];
+      for (const primitive of mesh.primitives || []) {
+        if (primitive.mode !== undefined && primitive.mode !== 4) continue;
+        if (typeof primitive.attributes?.POSITION !== "number") continue;
+        const rawPos = readAccessor(primitive.attributes.POSITION);
+        const rawNorm = typeof primitive.attributes.NORMAL === "number" ? readAccessor(primitive.attributes.NORMAL) : null;
+        const indices = typeof primitive.indices === "number" ? readAccessor(primitive.indices) : null;
+        const vertexCount = Math.floor(rawPos.length / 3);
+        const order = indices || Uint32Array.from({ length: vertexCount }, (_, index) => index);
+        const usableCount = order.length - order.length % 3;
+        const pos = new Float32Array(usableCount * 3);
+        const norm = new Float32Array(usableCount * 3);
+        for (let tri = 0; tri < usableCount; tri += 3) {
+          const transformed = [];
+          for (let corner = 0; corner < 3; corner++) {
+            const vi = order[tri + corner];
+            if (vi >= vertexCount) throw new Error("Índice fuera de la malla GLB");
+            transformed.push(point(world, rawPos[vi * 3], rawPos[vi * 3 + 1], rawPos[vi * 3 + 2]));
+            const dst = (tri + corner) * 3;
+            if (rawNorm) {
+              const n = transformNormal(world, rawNorm[vi * 3], rawNorm[vi * 3 + 1], rawNorm[vi * 3 + 2]);
+              norm[dst] = n[0]; norm[dst + 1] = n[1]; norm[dst + 2] = n[2];
+            }
+          }
+          for (let corner = 0; corner < 3; corner++) {
+            const dst = (tri + corner) * 3;
+            pos[dst] = transformed[corner][0]; pos[dst + 1] = transformed[corner][1]; pos[dst + 2] = transformed[corner][2];
+          }
+          if (!rawNorm) {
+            const p0 = transformed[0], p1 = transformed[1], p2 = transformed[2];
+            const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
+            const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+            const n = transformNormal(new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
+              uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+            for (let corner = 0; corner < 3; corner++) {
+              const dst = (tri + corner) * 3;
+              norm[dst] = n[0]; norm[dst + 1] = n[1]; norm[dst + 2] = n[2];
+            }
+          }
+        }
+        if (pos.length) output.push({ pos, norm });
+      }
+      return output;
+    }
+
+    const nodes = gltf.nodes || [];
+    const scene = gltf.scenes?.[gltf.scene || 0];
+    let roots = scene?.nodes;
+    if (!roots && nodes.length) {
+      const children = new Set(nodes.flatMap((node) => node.children || []));
+      roots = nodes.map((_, index) => index).filter((index) => !children.has(index));
+    }
+    const parts = [];
+    if (roots) {
+      const visit = (nodeIndex, parent, ancestors) => {
+        if (ancestors.has(nodeIndex)) return;
+        const node = nodes[nodeIndex];
+        if (!node) return;
+        const world = multiply4(parent, nodeMatrix(node));
+        if (typeof node.mesh === "number") parts.push(...parseMesh(node.mesh, world));
+        const path = new Set(ancestors);
+        path.add(nodeIndex);
+        for (const child of node.children || []) visit(child, world, path);
+      };
+      const identity = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+      for (const rootIndex of roots) visit(rootIndex, identity, new Set());
+    } else {
+      const identity = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+      for (let mesh = 0; mesh < (gltf.meshes || []).length; mesh++) parts.push(...parseMesh(mesh, identity));
+    }
+    return parts;
+  }
+
+  function sincronizarWebcam(boton, video, webcam, tiempo = Date.now()) {
+    const estado = webcam && typeof webcam === "object" ? webcam : {};
+    const activa = estado.activa === true;
+    const detectada = estado.detectada !== false;
+    boton.setAttribute("aria-pressed", String(activa));
+    boton.textContent = activa
+      ? (detectada ? "📷 Webcam: Encendida" : "📷 Webcam: Sin cámara")
+      : "📷 Webcam: Apagada";
+    boton.title = activa
+      ? (detectada
+        ? `Permiso activo · ${estado.dispositivo || "cámara principal"}`
+        : "El permiso está activo, pero Matick no detecta una cámara")
+      : "Webcam apagada · pulsa para activar la cámara principal en Matick";
+    video.removeAttribute("src");
+    video.src = activa && detectada ? "/app/camara/vivo?tipo=webcam&t=" + tiempo : "";
+    return { ...estado, activa, detectada };
+  }
+
+  async function cambiarPermisoWebcam(api, boton, video, activa, tiempo = Date.now()) {
+    const solicitada = activa === true;
+    const respuesta = await api("/v1/camara", {
+      accion: "permiso",
+      camara: "webcam",
+      activa: solicitada,
+    });
+    const estado = respuesta && respuesta.webcam;
+    if (!estado || estado.activa !== solicitada) {
+      throw new Error(respuesta?.mensaje || "Matick no confirmó el cambio de permiso de la cámara.");
+    }
+    return sincronizarWebcam(boton, video, estado, tiempo);
+  }
+
+  return { parseGlb, sincronizarWebcam, cambiarPermisoWebcam };
+});
+
 // J.A.R.V.I.S. Mark 59 · Control por gestos de manos, holograma 3D (.GLB y .STL) e Impresora 3D.
 // 100% autocontenido, compatible con la CSP de Matick Studio LM.
 (() => {
+  if (typeof document === "undefined") return;
   const $ = (id) => document.getElementById(id);
   const arVideo = $("ar-video");
   const arOverlay = $("ar-overlay");
@@ -16,14 +240,20 @@
   let token = "";
   let modelos = [];
   let seleccionadoId = "";
+  let secuenciaCargaModelo = 0;
   let hoverIdx = 0;
-  let camaraActiva = true;
+  let camaraActiva = false;
+  let camaraEstadoTimer = 0;
+  let consultandoEstadoWebcam = false;
   let modoHolograma = true;
   let trackTimer = 0;
   let impTimer = 0;
   let ultimoTrack = null;
   let vozActiva = false;
   let recVoz = null;
+  let vozRespondiendo = false;
+  let chatEnCurso = false;
+  const historialChat = [];
 
   // Estado 3D
   let gl = null;
@@ -56,6 +286,83 @@
     } catch {}
   }
 
+  arVideo.addEventListener("load", () => {
+    if (!camaraActiva) return;
+    $("hud-track-chip").textContent = "Webcam: en vivo";
+    arAviso.hidden = true;
+  });
+  arVideo.addEventListener("error", () => {
+    if (!camaraActiva) return;
+    $("hud-track-chip").textContent = "Webcam: sin cuadro";
+    arAviso.textContent = "Matick tiene el permiso, pero la cámara no está entregando video. Revisa el dispositivo y vuelve a activar la webcam.";
+    arAviso.hidden = false;
+  });
+
+  function pintarMensajeChat(rol, texto) {
+    const vacio = $("jarvis-chat-messages").querySelector(".jarvis-chat-empty");
+    if (vacio) vacio.remove();
+    const mensaje = document.createElement("div");
+    mensaje.className = "jarvis-chat-message " + rol;
+    mensaje.textContent = texto;
+    $("jarvis-chat-messages").append(mensaje);
+    mensaje.scrollIntoView({ block: "nearest" });
+  }
+
+  async function enviarAlAsistente(texto, desdeVoz = false) {
+    const mensaje = String(texto || "").trim();
+    if (!mensaje || chatEnCurso) return;
+    const entrada = $("jarvis-chat-input");
+    const enviar = $("jarvis-chat-send");
+    const estado = $("jarvis-chat-status");
+    chatEnCurso = true;
+    entrada.value = "";
+    historialChat.push({ role: "user", content: mensaje });
+    pintarMensajeChat("user", mensaje);
+    enviar.disabled = true;
+    estado.textContent = "Matick está trabajando con las herramientas disponibles…";
+    const solicitudId = (globalThis.crypto?.randomUUID?.() || (Date.now() + Math.random()).toString(36)).replaceAll("-", "").toLowerCase();
+    try {
+      const respuesta = await api("/v1/chat", {
+        messages: historialChat.slice(-24),
+        work_mode: true,
+        auto_agent: true,
+        stream: false,
+        solicitud_id: solicitudId,
+      });
+      const contenido = String(respuesta.content || "Matick terminó sin texto de respuesta.");
+      historialChat.push({ role: "assistant", content: contenido });
+      pintarMensajeChat("assistant", contenido);
+      estado.textContent = respuesta.model ? "Respondió " + respuesta.model : "Respuesta lista.";
+      if (desdeVoz) hablarRespuesta(contenido.slice(0, 360));
+    } catch (error) {
+      historialChat.pop();
+      pintarMensajeChat("assistant", "No pude completar la solicitud: " + error.message);
+      estado.textContent = "La solicitud falló; puedes corregirla o intentarlo de nuevo.";
+      if (desdeVoz) hablarRespuesta("No pude completar la solicitud. Revisa el mensaje en pantalla.");
+    } finally {
+      chatEnCurso = false;
+      enviar.disabled = false;
+      entrada.focus();
+    }
+  }
+
+  function hablarRespuesta(texto) {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      vozRespondiendo = true;
+      if (recVoz) recVoz.stop();
+      window.speechSynthesis.cancel();
+      const voz = new SpeechSynthesisUtterance(texto);
+      voz.lang = "es-MX";
+      voz.rate = 1.04;
+      voz.onend = () => {
+        vozRespondiendo = false;
+        if (vozActiva && recVoz) try { recVoz.start(); } catch {}
+      };
+      window.speechSynthesis.speak(voz);
+    } catch { vozRespondiendo = false; }
+  }
+
   async function obtenerToken() {
     if (token) return token;
     const r = await fetch("/app/session.json", { cache: "no-store", headers: { Accept: "application/json" } });
@@ -79,6 +386,61 @@
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || "Error " + r.status);
     return j;
+  }
+
+  function mostrarEstadoWebcam(webcam) {
+    if (!webcam?.activa) {
+      $("hud-track-chip").textContent = "Webcam: apagada";
+      arAviso.textContent = "Pulsa Webcam para permitir que J.A.R.V.I.S. use la cámara principal.";
+      arAviso.hidden = false;
+    } else if (!webcam.detectada) {
+      $("hud-track-chip").textContent = "Webcam: sin dispositivo";
+      arAviso.textContent = "El permiso está activo, pero Matick no detecta una cámara conectada.";
+      arAviso.hidden = false;
+    } else if (webcam.en_vivo) {
+      $("hud-track-chip").textContent = "Webcam: en vivo";
+      arAviso.hidden = true;
+    } else {
+      $("hud-track-chip").textContent = "Webcam: sin cuadros";
+      arAviso.textContent = webcam.error_vivo
+        ? "Matick detecta " + (webcam.dispositivo || "la cámara") + ", pero no recibe video: " + webcam.error_vivo
+        : "Matick detecta " + (webcam.dispositivo || "la cámara") + ", pero todavía no recibe cuadros de video.";
+      arAviso.hidden = false;
+    }
+  }
+
+  function programarConsultaEstadoWebcam() {
+    clearInterval(camaraEstadoTimer);
+    camaraEstadoTimer = 0;
+    if (!camaraActiva) return;
+    camaraEstadoTimer = setInterval(async () => {
+      if (consultandoEstadoWebcam || !camaraActiva) return;
+      consultandoEstadoWebcam = true;
+      try {
+        const estado = await api("/v1/jarvis3d/estado");
+        if (camaraActiva) mostrarEstadoWebcam(estado.webcam || {});
+      } catch {}
+      finally { consultandoEstadoWebcam = false; }
+    }, 2500);
+  }
+
+  async function sincronizarCamaraInicial() {
+    const boton = $("btn-camara");
+    try {
+      const estado = await api("/v1/jarvis3d/estado");
+      const webcam = window.MatickJarvisGlb.sincronizarWebcam(boton, arVideo, estado.webcam);
+      camaraActiva = webcam.activa;
+      mostrarEstadoWebcam(webcam);
+      programarConsultaEstadoWebcam();
+      return webcam;
+    } catch (error) {
+      camaraActiva = false;
+      window.MatickJarvisGlb.sincronizarWebcam(boton, arVideo, { activa: false, detectada: false });
+      $("hud-track-chip").textContent = "Webcam: no disponible";
+      arAviso.textContent = "No pude consultar el estado de la cámara en Matick: " + (error?.message || "error de conexión");
+      arAviso.hidden = false;
+      return null;
+    }
   }
 
   // ---------------- Parser STL (binario y ASCII) y GLB básico ----------------
@@ -121,61 +483,6 @@
       }
     }
     return [{ pos: new Float32Array(verts), norm: new Float32Array(norms) }];
-  }
-
-  function parseGlb(buf) {
-    const dv = new DataView(buf);
-    if (dv.byteLength < 20 || dv.getUint32(0, true) !== 0x46546c67) throw new Error("GLB inválido");
-    let off = 12, gltf = null, bin = null;
-    while (off + 8 <= dv.byteLength) {
-      const len = dv.getUint32(off, true), typ = dv.getUint32(off + 4, true), start = off + 8;
-      const end = Math.min(dv.byteLength, start + len);
-      if (typ === 0x4e4f534a) gltf = JSON.parse(new TextDecoder("utf-8").decode(new Uint8Array(buf, start, end - start)));
-      else if (typ === 0x004e4942) bin = new DataView(buf, start, end - start);
-      off = start + ((len + 3) & ~3);
-    }
-    if (!gltf || !bin) throw new Error("GLB sin geometría");
-    const cSz = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
-    const nC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
-    const readAcc = (idx) => {
-      const acc = gltf.accessors[idx], bv = gltf.bufferViews[acc.bufferView || 0];
-      const ct = acc.componentType, k = nC[acc.type] || 1, sz = cSz[ct] || 4;
-      const stride = bv.byteStride || k * sz, base = (bv.byteOffset || 0) + (acc.byteOffset || 0);
-      const out = ct === 5125 ? new Uint32Array(acc.count * k) : new Float32Array(acc.count * k);
-      for (let i = 0; i < acc.count; i++) {
-        for (let c = 0; c < k; c++) {
-          const p = base + i * stride + c * sz;
-          out[i * k + c] = ct === 5126 ? bin.getFloat32(p, true) : ct === 5125 ? bin.getUint32(p, true) : ct === 5123 ? bin.getUint16(p, true) : bin.getInt16(p, true);
-        }
-      }
-      return out;
-    };
-    const partes = [];
-    for (const mesh of gltf.meshes || []) {
-      for (const prim of mesh.primitives || []) {
-        if (prim.mode !== undefined && prim.mode !== 4) continue;
-        if (typeof prim.attributes?.POSITION !== "number") continue;
-        const rawPos = readAcc(prim.attributes.POSITION);
-        const rawN = typeof prim.attributes?.NORMAL === "number" ? readAcc(prim.attributes.NORMAL) : null;
-        const idx = typeof prim.indices === "number" ? readAcc(prim.indices) : null;
-        if (idx) {
-          const pos = new Float32Array(idx.length * 3);
-          const norm = new Float32Array(idx.length * 3);
-          for (let i = 0; i < idx.length; i++) {
-            const vi = idx[i] * 3;
-            pos[i * 3] = rawPos[vi]; pos[i * 3 + 1] = rawPos[vi + 1]; pos[i * 3 + 2] = rawPos[vi + 2];
-            if (rawN) { norm[i * 3] = rawN[vi]; norm[i * 3 + 1] = rawN[vi + 1]; norm[i * 3 + 2] = rawN[vi + 2]; }
-            else { norm[i * 3 + 1] = 1; }
-          }
-          partes.push({ pos, norm });
-        } else {
-          const norm = rawN || new Float32Array(rawPos.length);
-          if (!rawN) for (let i = 1; i < norm.length; i += 3) norm[i] = 1;
-          partes.push({ pos: rawPos, norm });
-        }
-      }
-    }
-    return partes;
   }
 
   // ---------------- Motor WebGL holográfico ----------------
@@ -238,6 +545,13 @@
     modeloRadio = span > 1e-4 ? span * 0.5 : 1.0;
     zoomDist = 2.6;
     holoEmpty.hidden = meshBuffers.length > 0;
+  }
+
+  function limpiarGeometriaHolo() {
+    if (gl) for (const b of meshBuffers) { gl.deleteBuffer(b.posBuf); gl.deleteBuffer(b.normBuf); }
+    meshBuffers = [];
+    modeloCentro = [0, 0, 0];
+    modeloRadio = 1;
   }
 
   function mat4Mul(a, b) {
@@ -312,29 +626,55 @@
   async function seleccionarModelo(id, hablar = true) {
     const m = modelos.find((x) => x.id === id);
     if (!m) return;
+    const secuencia = ++secuenciaCargaModelo;
     seleccionadoId = m.id;
     renderLista();
     $("holo-titulo").textContent = "HOLOGRAMA · " + m.nombre.slice(0, 26).toUpperCase();
     $("holo-eta").textContent = `Esperado: ${m.tiempo_texto} · ~${m.filamento_g} g`;
     $("modelo-meta").textContent = `${m.formato} · ${m.tamano_mb} MB · ${m.tiempo_texto}`;
-    const url3d = m.glb_url || m.stl_url;
+    let url3d = m.glb_url || m.stl_url;
     if (!url3d) {
+      limpiarGeometriaHolo();
       holoEmpty.textContent = "Este archivo (" + m.formato + ") está listo para enviarse a la impresora.";
       holoEmpty.hidden = false;
       if (hablar) decir("Modelo " + m.nombre + " seleccionado. Tiempo estimado: " + m.tiempo_texto + ".");
       return;
     }
+    limpiarGeometriaHolo();
     holoEmpty.textContent = "Cargando geometría 3D…";
     holoEmpty.hidden = false;
     try {
-      const r = await fetch(url3d + "?inline=1");
+      url3d = await urlGlbFinalDelProyecto(m, url3d);
+      if (secuencia !== secuenciaCargaModelo) return;
+      const r = await fetch(url3d + "?inline=1", { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
       const buf = await r.arrayBuffer();
-      const partes = url3d.toLowerCase().endsWith(".stl") ? parseStl(buf) : parseGlb(buf);
+      const partes = url3d.toLowerCase().endsWith(".stl") ? parseStl(buf) : window.MatickJarvisGlb.parseGlb(buf);
+      if (secuencia !== secuenciaCargaModelo) return;
+      if (!partes.length) throw new Error("el archivo no contiene triángulos visibles");
       cargarGeometriaEnGL(partes);
       if (hablar) decir(`Listo, señor. ${m.nombre}. Tiempo estimado: ${m.tiempo_texto}.`);
     } catch (err) {
+      if (secuencia !== secuenciaCargaModelo) return;
+      limpiarGeometriaHolo();
       holoEmpty.textContent = "No pude renderizar vista 3D (" + err.message + "), pero puedes imprimirlo.";
       holoEmpty.hidden = false;
+    }
+  }
+
+  async function urlGlbFinalDelProyecto(m, fallback) {
+    if (m.origen !== "blender" || !m.carpeta || !fallback || !fallback.toLowerCase().endsWith(".glb")) return fallback;
+    if (!/^[a-z0-9._-]+$/i.test(m.carpeta) || m.carpeta.includes("..")) return fallback;
+    try {
+      const r = await fetch(`/app/blender/${encodeURIComponent(m.carpeta)}/meta.json?inline=1`, { cache: "no-store" });
+      if (!r.ok) return fallback;
+      const meta = await r.json();
+      const nombre = meta?.glb;
+      if (typeof nombre !== "string" || nombre !== nombre.split(/[\\/]/).pop()
+          || !/^[a-z0-9._-]+\.glb$/i.test(nombre) || nombre.includes("..")) return fallback;
+      return `/app/blender/${encodeURIComponent(m.carpeta)}/${encodeURIComponent(nombre)}`;
+    } catch (_) {
+      return fallback;
     }
   }
 
@@ -544,15 +884,27 @@
         hoverIdx = (hoverIdx - 1 + modelos.length) % modelos.length;
         seleccionarModelo(modelos[hoverIdx].id, true);
       } else if (txt.includes("jarvis") || txt.includes("matick")) {
-        decir("A sus órdenes, señor. Muéstrame un gesto o dime qué modelo imprimir.");
+        const peticion = txt.replace(/\b(?:hey\s+)?(?:jarvis|matick)\b[:,\s]*/i, "").trim();
+        if (peticion.length > 2) enviarAlAsistente(peticion, true);
+        else decir("A sus órdenes. Dime qué necesitas.");
       }
     };
-    recVoz.onend = () => { if (vozActiva) try { recVoz.start(); } catch {} };
+    recVoz.onend = () => { if (vozActiva && !vozRespondiendo) try { recVoz.start(); } catch {} };
     recVoz.start();
   }
 
   // ---------------- Eventos UI ----------------
   buscarInp.addEventListener("input", renderLista);
+  $("jarvis-chat-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    enviarAlAsistente($("jarvis-chat-input").value);
+  });
+  $("jarvis-chat-input").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      $("jarvis-chat-form").requestSubmit();
+    }
+  });
   $("btn-refrescar-modelos").addEventListener("click", cargarModelos);
   $("btn-imprimir").addEventListener("click", lanzarImpresion);
   $("btn-pausar").addEventListener("click", () => api("/v1/jarvis3d/impresora/control", { accion: "pausar" }).then(actualizarImpresora));
@@ -566,10 +918,21 @@
     modoHolograma = !modoHolograma;
     $("btn-holo").setAttribute("aria-pressed", String(modoHolograma));
   });
-  $("btn-camara").addEventListener("click", () => {
-    camaraActiva = !camaraActiva;
-    $("btn-camara").setAttribute("aria-pressed", String(camaraActiva));
-    arVideo.src = camaraActiva ? "/app/camara/vivo?tipo=webcam&t=" + Date.now() : "";
+  $("btn-camara").addEventListener("click", async () => {
+    const boton = $("btn-camara");
+    const siguiente = !camaraActiva;
+    boton.disabled = true;
+    try {
+      const webcam = await window.MatickJarvisGlb.cambiarPermisoWebcam(api, boton, arVideo, siguiente);
+      camaraActiva = webcam.activa;
+      mostrarEstadoWebcam(webcam);
+      programarConsultaEstadoWebcam();
+    } catch (error) {
+      arAviso.textContent = "No pude cambiar el permiso de la cámara: " + (error?.message || "error desconocido");
+      arAviso.hidden = false;
+    } finally {
+      boton.disabled = false;
+    }
   });
   $("btn-voz").addEventListener("click", toggleVoz);
 
@@ -620,7 +983,7 @@
 
   (async () => {
     await obtenerToken();
-    arVideo.src = "/app/camara/vivo?tipo=webcam&t=" + Date.now();
+    await sincronizarCamaraInicial();
     await Promise.all([cargarModelos(), actualizarImpresora()]);
     requestAnimationFrame(renderHoloLoop);
     cicloTrack();
