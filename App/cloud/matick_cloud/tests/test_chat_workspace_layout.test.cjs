@@ -135,6 +135,14 @@ test('en ventana compacta el panel flotante cede espacio al cuadro de escritura'
   assert.match(compact, /body\.v-compacto\s+\.rightbar\s*\{[^}]*display:\s*none\s*!important/s);
 });
 
+test('al abrir el panel derecho en ventana mediana, ocupa su propia columna y no tapa el compositor', () => {
+  const compactPanel = navCss.match(/@media\s*\(min-width:\s*841px\)\s*and\s*\(max-width:\s*1230px\)\s*\{([\s\S]*)$/);
+  assert.ok(compactPanel, 'falta el acomodo de paneles para ventanas medianas');
+  assert.match(compactPanel[1], /body\.v-compacto\.v-panel\s+\.shell\s*\{[^}]*grid-template-columns:\s*53px\s+210px\s+minmax\(0,\s*1fr\)\s+minmax\(210px,\s*25vw\)/s);
+  assert.match(compactPanel[1], /body\.v-compacto\.v-panel\s+\.rightbar\s*\{[^}]*position:\s*static[^}]*grid-column:\s*4/s);
+  assert.match(compactPanel[1], /body\.v-compacto:not\(\.v-panel\)\s+\.rightbar\s*\{[^}]*display:\s*none/s);
+});
+
 test('las barras de herramientas bajan de fila y conservan espacio entre controles', () => {
   const bar = navCss.match(/body #view-workspace #home-form \.pro-bar,\s*body #view-chat #chat-form \.pro-bar\s*\{([^}]+)\}/s);
   const left = navCss.match(/body #view-workspace #home-form \.pro-left,\s*body #view-chat #chat-form \.pro-left\s*\{([^}]+)\}/s);
