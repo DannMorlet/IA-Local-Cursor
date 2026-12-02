@@ -21,10 +21,10 @@ test('Chat y Trabajo usan el espacio superior de la referencia', () => {
 });
 
 test('el cuadro de escritura de Inicio y Chat permanece centrado y limitado al área útil', () => {
-  const centered = navCss.match(/body #view-home \.home-center,\s*body #view-chat \.conversation,\s*body #view-chat \.composer\s*\{([^}]+)\}/s);
+  const centered = navCss.match(/body #view-workspace > \.home-center,\s*body #view-chat \.conversation,\s*body #view-chat \.composer\s*\{([^}]+)\}/s);
   assert.ok(centered, 'Inicio, conversación y cuadro de escritura deben compartir una columna centrada');
   assert.match(centered[1], /width:\s*min\(100%,\s*1120px\);/);
-  assert.match(centered[1], /max-width:\s*100%;/);
+  assert.match(centered[1], /max-width:\s*1120px;/);
   assert.match(centered[1], /margin-inline:\s*auto;/);
 });
 
@@ -118,10 +118,10 @@ test('cada chat mini se puede plegar y desplegar, y ambos se pliegan al comenzar
 
 test('el compositor de Trabajo se centra dentro de su área visible real', () => {
   assert.match(html, /<section(?=[^>]*id="view-workspace")(?=[^>]*class="[^"]*homepage)[^>]*>/);
-  const center = navCss.match(/body #view-workspace \.home-center\s*\{([^}]+)\}/s);
+  const center = navCss.match(/body #view-workspace\s*>\s*\.home-center\s*\{([^}]+)\}/s);
   assert.ok(center, 'el centro debe apuntar a la vista real de Trabajo, no a un id inexistente');
-  assert.match(center[1], /width:\s*min\(100%,\s*1120px\);/);
-  assert.match(center[1], /margin-inline:\s*auto;/);
+  assert.match(center[1], /flex:\s*0 1 1120px;/);
+  assert.match(center[1], /align-self:\s*center;/);
   assert.match(center[1], /align-self:\s*center;/);
   const composer = navCss.match(/body #view-workspace #home-form\s*\{([^}]+)\}/s);
   assert.ok(composer, 'el cuadro de Trabajo debe ocupar el ancho útil de su columna centrada');
@@ -133,4 +133,25 @@ test('en ventana compacta el panel flotante cede espacio al cuadro de escritura'
   const compact = navCss.slice(navCss.lastIndexOf('@media (max-width: 1100px)'));
   assert.match(compact, /body\.v-compacto\s+\.shell\s*\{[^}]*grid-template-columns:[^;]*!important/s);
   assert.match(compact, /body\.v-compacto\s+\.rightbar\s*\{[^}]*display:\s*none\s*!important/s);
+});
+
+test('las barras de herramientas bajan de fila y conservan espacio entre controles', () => {
+  const bar = navCss.match(/body #view-workspace #home-form \.pro-bar,\s*body #view-chat #chat-form \.pro-bar\s*\{([^}]+)\}/s);
+  const left = navCss.match(/body #view-workspace #home-form \.pro-left,\s*body #view-chat #chat-form \.pro-left\s*\{([^}]+)\}/s);
+  const right = navCss.match(/body #view-workspace #home-form \.pro-right,\s*body #view-chat #chat-form \.pro-right\s*\{([^}]+)\}/s);
+  assert.ok(bar && left && right, 'Trabajo y Chat deben compartir barras responsivas');
+  assert.match(bar[1], /flex-wrap:\s*wrap;/);
+  assert.match(left[1], /min-width:\s*0;/);
+  assert.match(left[1], /overflow:\s*visible;/);
+  assert.match(right[1], /flex-wrap:\s*wrap;/);
+  assert.match(right[1], /white-space:\s*normal;/);
+});
+
+test('Trabajo coloca la insignia arriba y mantiene el editor centrado en todos los temas', () => {
+  const workspace = navCss.match(/body #view-workspace\.homepage\s*\{([^}]+)\}/s);
+  const badge = navCss.match(/body #view-workspace\s*>\s*\.morlet-view-badge\s*\{([^}]+)\}/s);
+  assert.ok(workspace && badge, 'la vista debe tener una columna propia y la insignia centrada');
+  assert.match(workspace[1], /flex-direction:\s*column;/);
+  assert.match(workspace[1], /align-items:\s*center;/);
+  assert.match(badge[1], /align-self:\s*center;/);
 });
