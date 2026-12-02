@@ -125,17 +125,33 @@ body .sidebar #sidebar-tasks {
   max-height: 20vh;
 }
 
-/* La conversación empieza cerca del encabezado y deja más alto el espacio de trabajo. */
+/* Conversación alta, columna centrada y cuadro de escritura con ancho real disponible. */
 body .view#view-chat:not(.hidden) { padding-top: 12px; }
 body .homepage { padding-top: clamp(20px, 3.5vh, 42px); }
-body #view-home .home-center,
+body #view-workspace > .home-center,
 body #view-chat .conversation,
 body #view-chat .composer {
   width: min(100%, 1120px);
-  max-width: 100%;
+  max-width: 1120px;
   margin-inline: auto;
 }
-body #view-home .home-composer { width: 100%; }
+body #view-workspace.homepage { flex-direction: column; align-items: center; }
+body #view-workspace > .morlet-view-badge {
+  align-self: center;
+  max-width: 100%;
+  margin: 0 0 10px;
+}
+body #view-workspace > .home-center {
+  flex: 0 1 1120px;
+  align-self: center;
+}
+body #view-workspace #home-form {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+body #view-chat .composer { box-sizing: border-box; }
 body #view-chat .composer-bottom {
   align-items: flex-start;
   flex-wrap: wrap;
@@ -149,6 +165,33 @@ body #view-chat .composer-controls {
 }
 body #view-chat .composer-note { max-width: 100%; }
 
+/* Los controles del compositor se reparten y bajan de fila antes de encimarse. */
+body #view-workspace #home-form .pro-bar,
+body #view-chat #chat-form .pro-bar {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  width: 100%;
+  min-width: 0;
+}
+body #view-workspace #home-form .pro-left,
+body #view-chat #chat-form .pro-left {
+  flex: 1 1 320px;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  overflow: visible;
+}
+body #view-workspace #home-form .pro-right,
+body #view-chat #chat-form .pro-right {
+  flex: 1 1 300px;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  min-width: 0;
+  white-space: normal;
+}
+body .mascotas-presencia-pareja { margin-bottom: 14px !important; }
 /* Botones de plegado para los chats dinámicos de Mini Clare y Mini Leon. */
 body .mascota-presencia-identidad { display: flex; align-items: center; gap: 6px; min-width: 0; }
 body .mini-chat-fold {
@@ -177,8 +220,46 @@ body .mascota-presencia.mini-chat-colapsado .mascota-modelo { display: none !imp
   body .view#view-chat:not(.hidden) { padding-top: 8px; }
 }
 
-/* Al estrechar la ventana, libera espacio del panel secundario y conserva el editor centrado. */
+/* En ventanas compactas, el panel flotante deja libre el centro para escribir. */
 @media (max-width: 1100px) {
   body .shell { grid-template-columns: 53px 210px minmax(0, 1fr); }
   body .rightbar { display: none; }
+  body.v-compacto .shell { grid-template-columns: 53px 210px minmax(0, 1fr) !important; }
+  body.v-compacto .shell.side-collapsed { grid-template-columns: 53px 0 minmax(0, 1fr) !important; }
+  body.v-compacto .rightbar { display: none !important; position: static !important; transform: none !important; }
+}
+
+/* En ventanas medianas, el panel derecho usa una columna real al abrirse. */
+@media (min-width: 841px) and (max-width: 1230px) {
+  body.v-compacto:not(.v-panel) .shell {
+    grid-template-columns: 53px 210px minmax(0, 1fr) !important;
+  }
+  body.v-compacto:not(.v-panel) .shell.side-collapsed {
+    grid-template-columns: 53px 0 minmax(0, 1fr) !important;
+  }
+  body.v-compacto:not(.v-panel) .rightbar {
+    display: none !important;
+    position: static !important;
+    transform: none !important;
+  }
+  body.v-compacto.v-panel .shell {
+    grid-template-columns: 53px 210px minmax(0, 1fr) minmax(210px, 25vw) !important;
+  }
+  body.v-compacto.v-panel .shell.side-collapsed {
+    grid-template-columns: 53px 0 minmax(0, 1fr) minmax(210px, 25vw) !important;
+  }
+  body.v-compacto.v-panel .rightbar {
+    display: flex !important;
+    position: static !important;
+    grid-column: 4;
+    grid-row: 1;
+    width: auto !important;
+    min-width: 0;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    transform: none !important;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }
