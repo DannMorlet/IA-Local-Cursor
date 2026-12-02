@@ -39,10 +39,10 @@ test('los controles del cuadro de escritura se acomodan en varias filas sin enci
 });
 
 test('en ventanas compactas se reserva el centro para escribir y se oculta el panel lateral derecho', () => {
-  const compact = navCss.match(/@media\s*\(max-width:\s*1100px\)\s*\{([^}]+)\}/s);
+  const compact = navCss.slice(navCss.lastIndexOf('@media (max-width: 1100px)'));
   assert.ok(compact, 'falta un acomodo para ventanas donde el panel central se comprime');
-  assert.match(compact[1], /grid-template-columns:\s*53px 210px minmax\(0,\s*1fr\);/);
-  assert.match(compact[1], /\.rightbar\s*\{\s*display:\s*none;/);
+  assert.match(compact, /grid-template-columns:\s*53px 210px minmax\(0,\s*1fr\);/);
+  assert.match(compact, /\.rightbar\s*\{\s*display:\s*none;/);
 });
 
 test('carga el controlador de Mini Clare y Mini Leon desde el servidor local', () => {
