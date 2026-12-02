@@ -1533,3 +1533,11 @@ Integración en App\cloud de Matick Code con cliente OpenAI-compatible conectado
 - El endpoint de búsqueda integrado devolvió tres fuentes. J.A.R.V.I.S. recibió MJPEG HTTP 200 con un cuadro JPEG válido de 8,787 bytes; no se guardó la imagen. En la ventana se ven las dos tarjetas, pero falta verificar visualmente el clic de plegado, la vista previa web y el video pintado en el HUD.
 - `GET /v1/escritorio` reportó Escritorio Local activo y no aislado. No se ejecutó ninguna acción sobre otras aplicaciones; por eso el control de PC sigue sin prueba funcional de extremo a extremo.
 - El código está publicado en `feat/matick-nube-webview-camera-20261202`, en `8a7fc02812947396f5de0a5fe803d53bcc8b250c`. La rama `main` permanece intacta.
+
+## [2026-12-02] Centrado y desahogo del cuadro de escritura
+- Corregí el selector de la vista de Trabajo (`#view-workspace`), centré el cuadro dentro de su espacio real y evité que el panel derecho flotante tape el área central en ventanas compactas.
+- Las barras del compositor ahora pueden envolver sus controles en filas y las tarjetas Mini dejan un margen antes del cuadro.
+- En ventana mediana, al abrir el panel derecho este ocupa una columna propia; al cerrarlo, el área de trabajo recupera ese espacio.
+- TDD: la regresión del panel mediano dio rojo antes del CSS (11 aprobadas y 1 fallida) y verde después. Resultado final: 12/12 pruebas de layout y 18/18 con navegación; `git diff --check` limpio.
+- Instalé el CSS y actualicé solo el sello de caché a `202612027` en la copia local, sin sustituir su HTML más reciente. `/health`, `/app` y el CSS nuevo devolvieron HTTP 200.
+- Recargué Matick y comprobé la ventana nativa: el cuadro de escritura y las tarjetas de Mini Clare y Mini Leon quedan completos, con los controles distribuidos en filas y sin recorte visible.
