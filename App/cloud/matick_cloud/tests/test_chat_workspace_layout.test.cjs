@@ -115,3 +115,22 @@ test('cada chat mini se puede plegar y desplegar, y ambos se pliegan al comenzar
   assert.equal(nuevaTarjeta.classList.contains('mini-chat-colapsado'), true, 'pliega también tarjetas nuevas durante Trabajo');
   controller.disconnect();
 });
+
+test('el compositor de Trabajo se centra dentro de su área visible real', () => {
+  assert.match(html, /<section(?=[^>]*id="view-workspace")(?=[^>]*class="[^"]*homepage)[^>]*>/);
+  const center = navCss.match(/body #view-workspace \.home-center\s*\{([^}]+)\}/s);
+  assert.ok(center, 'el centro debe apuntar a la vista real de Trabajo, no a un id inexistente');
+  assert.match(center[1], /width:\s*min\(100%,\s*1120px\);/);
+  assert.match(center[1], /margin-inline:\s*auto;/);
+  assert.match(center[1], /align-self:\s*center;/);
+  const composer = navCss.match(/body #view-workspace #home-form\s*\{([^}]+)\}/s);
+  assert.ok(composer, 'el cuadro de Trabajo debe ocupar el ancho útil de su columna centrada');
+  assert.match(composer[1], /width:\s*100%;/);
+  assert.match(composer[1], /max-width:\s*100%;/);
+});
+
+test('en ventana compacta el panel flotante cede espacio al cuadro de escritura', () => {
+  const compact = navCss.slice(navCss.lastIndexOf('@media (max-width: 1100px)'));
+  assert.match(compact, /body\.v-compacto\s+\.shell\s*\{[^}]*grid-template-columns:[^;]*!important/s);
+  assert.match(compact, /body\.v-compacto\s+\.rightbar\s*\{[^}]*display:\s*none\s*!important/s);
+});
