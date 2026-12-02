@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/app/clare.css?v=20261123-claresize1">
 <link rel="stylesheet" href="/app/diseno3d.css?v=20261127-mem3d2"><link rel="stylesheet" href="/app/visor3d.css?v=20261120-3d2">
 <link rel="stylesheet" href="/app/tema.css?v=20261128-objetivo-perfil1"><link rel="stylesheet" href="/app/vertical.css?v=20261121-clareopt2"><link rel="stylesheet" href="/app/agentes.css?v=20261119-aglive1"><link rel="stylesheet" href="/app/claude.css?v=20261120-juegosia1"><link rel="stylesheet" href="/app/openjarvis.css?v=20261116-imagenes1"><link rel="stylesheet" href="/app/hermes.css?v=20261117-hermes1"><link rel="stylesheet" href="/app/gemini.css?v=20261119-gemini2"><link rel="stylesheet" href="/app/reversa.css?v=20261116-reversa2"><link rel="stylesheet" href="/app/musica.css?v=20261126-musica2"><link rel="stylesheet" href="/app/juegos-studio.css?v=20261127-fc1"><link rel="stylesheet" href="/app/orquestador.css?v=20261127-orq2"><link rel="stylesheet" href="/app/graffiti.css?v=20261118-graffiti2"><link rel="stylesheet" href="/app/office.css?v=20261127-mem3d1"><link rel="stylesheet" href="/app/orden.css?v=20261127-ux2"><link rel="stylesheet" href="/app/compositor_pro.css?v=20261129-esfuerzo2"><link rel="stylesheet" href="/app/consola-panel.css?v=20261123-consola2"><link rel="stylesheet" href="/app/panel-claude.css?v=20261124-panel3">
+<link rel="stylesheet" href="/app/navegacion-principal.css?v=20261202-2">
 </head>
 <body>
 <div class="shell">
@@ -19,7 +20,6 @@
     <button type="button" data-view="motors" class="rail-button" aria-label="Motores" title="Motores"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></svg></button>
     <button type="button" data-view="tools" class="rail-button" aria-label="Herramientas MCP" title="Herramientas MCP"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a2 2 0 1 0 2.8 2.8l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.8-2.8 2.3-2.3Z"/></svg></button>
     <button type="button" data-view="rags" class="rail-button" aria-label="Conocimiento RAG" title="Conocimiento RAG">▤</button>
-    <button type="button" data-view="webview" class="rail-button" aria-label="Vista previa web" title="Vista previa web dentro de Matick">▣</button>
     <button type="button" data-view="graffiti" class="rail-button" aria-label="Mapa Graffiti" title="Mapa de conocimiento Graffiti">◉</button>
     <span class="rail-sep" aria-hidden="true"></span>
     <button type="button" id="office-rail" data-view="office" class="rail-button" aria-label="Office IA" title="Office IA: GenOffice, HermesOffice y OfficeCLI"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.5H7a2.5 2.5 0 0 0-2.5 2.5v14A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V8L14 2.5Z"/><path d="M14 2.5V8h5.5"/><path d="M8.5 13h7M8.5 16.5h5"/></svg></button>
@@ -47,6 +47,16 @@
     <button type="button" class="side-action" id="abrir-comandos" aria-haspopup="dialog">⌕ <span>Buscar y ejecutar</span><kbd>Ctrl K</kbd></button>
     <button class="new-task" id="new-task">＋ <span>Nuevo trabajo</span></button>
     <label class="side-search"><span aria-hidden="true">⌕</span><input id="side-search" type="search" placeholder="Buscar proyectos y chats…" aria-label="Buscar proyectos y conversaciones"></label>
+    <div class="mode-switch" id="sidebar-mode-switch" role="group" aria-label="Cambiar entre Chat y Trabajo">
+      <button type="button" class="mode-tab" data-view="chat" aria-pressed="false">Chat</button>
+      <button type="button" class="mode-tab" data-view="workspace" aria-pressed="true">Trabajo</button>
+    </div>
+    <nav id="left-shortcuts-nav" class="left-shortcuts-nav" aria-label="Accesos principales">
+      <span class="side-group-label">Accesos principales</span>
+      <button type="button" class="nav" data-view="externos" title="Actividad de API y conversaciones externas"><span class="nav-ico" aria-hidden="true">◉</span> <span>API</span></button>
+      <button type="button" id="nube-nav" class="nav nav-nube" data-externo="https://huggingface.co/spaces/danymorlet/Matick-Nube" aria-label="Abrir Nube IA en Hugging Face" title="Abre Matick Nube en Hugging Face"><span class="nav-ico" aria-hidden="true">☁</span> <span>Nube IA</span></button>
+      <button type="button" class="nav" data-view="webview" aria-label="Vista web"><span class="nav-ico" aria-hidden="true">▣</span> <span>Vista web</span></button>
+    </nav>
     <button type="button" class="side-head side-tools-head" id="side-tools-head" aria-expanded="true"><span>Opciones de Matick</span><span class="side-caret">▾</span></button>
     <nav id="side-tools-nav" class="side-tools-nav" aria-label="Navegación principal">
       <span class="side-group-label">Sistema e IA</span>
@@ -55,7 +65,6 @@
       <button class="nav" data-view="motors"><span class="nav-ico" aria-hidden="true">⚡</span> <span>Motores</span></button>
       <button class="nav" data-view="tools"><span class="nav-ico" aria-hidden="true">🛠</span> <span>Herramientas MCP</span></button>
       <button class="nav" data-view="rags"><span class="nav-ico" aria-hidden="true">▤</span> <span>Conocimiento RAG</span></button>
-      <button class="nav" data-view="webview"><span class="nav-ico" aria-hidden="true">▣</span> <span>Vista previa web</span></button>
       <button class="nav" data-view="graffiti" aria-label="Graffiti" title="Mapa y consultas del proyecto"><span class="nav-ico" aria-hidden="true">◉</span> <span>Graffiti · Mapa</span></button>
       <span class="side-group-label">Estudios y agentes</span>
       <button type="button" id="office-sidebar" data-view="office" class="nav" aria-label="Office IA" title="GenOffice, HermesOffice y OfficeCLI"><span class="nav-ico" aria-hidden="true">📄</span> <span>Office IA</span></button>
@@ -67,7 +76,6 @@
       <button type="button" id="juegos-studio-sidebar" data-view="juegos-studio" class="nav" aria-label="Creador de Juegos 3D" title="Crea videojuegos 3D jugables conectando Blender 5.3, Música IA, Voces y NPCs IA"><span class="nav-ico" aria-hidden="true">🕹️</span> <span>Creador de Juegos 3D</span></button>
       <button type="button" id="orquestador-sidebar" data-view="orquestador" class="nav" aria-label="Orquestador IA" title="Modelo de Decisión + Enrutador: elige el mejor modelo y ejecuta el proyecto completo"><span class="nav-ico" aria-hidden="true">🧭</span> <span>Orquestador IA</span></button>
       <button type="button" class="nav" data-view="diseno3d" title="Blender y FreeCAD"><span class="nav-ico" aria-hidden="true">◇</span> <span>Diseño 3D</span></button>
-      <button type="button" id="nube-nav" class="nav nav-nube" data-externo="https://huggingface.co/spaces/danymorlet/Matick-Nube" aria-label="Nube: abrir Matick Nube en Hugging Face" title="Abre Matick Nube en Hugging Face"><span class="nav-ico" aria-hidden="true">☁</span> <span>Nube</span></button>
       <span class="side-group-label">Dispositivos y extras</span>
       <button type="button" id="telefono-pc" class="nav" title="Ver el teléfono y usar un mando de la PC"><span class="nav-ico" aria-hidden="true">📱</span> <span>Ver mi teléfono</span></button>
       <div class="side-codec-box">
@@ -88,13 +96,7 @@
   <main class="content">
     <header class="toolbar">
       <div class="breadcrumbs"><strong class="brand-morlet-top">Morlet</strong><span class="slash"> · </span><strong>Matick Studio LM</strong><button type="button" class="matick-version" data-matick-version title="Clic secundario para ver la fecha de la versión" aria-label="Morlet · Matick Studio LM versión 2.0, 19 de noviembre de 2026">v2.0</button><span class="slash"> / </span><span id="view-name">Trabajo</span></div>
-      <div class="mode-switch" role="group" aria-label="Cambiar entre chat y trabajo">
-        <button type="button" class="mode-tab" data-view="chat">Chat</button>
-        <button type="button" class="mode-tab" data-view="externos" title="Lo que hablan la mascota Mini Clare, Morlet Reloj y las apps por API">Mascota / API</button>
-        <button type="button" class="mode-tab active" data-view="workspace">Trabajo</button>
-        <button type="button" id="nube-matick" class="mode-tab" data-externo="https://huggingface.co/spaces/danymorlet/Matick-Nube" aria-label="Nube: abrir Matick Nube en Hugging Face" title="Abre Matick Nube en Hugging Face">Nube</button>
-      </div>
-      <div class="toolbar-right"><span id="morlet-firma" class="morlet-firma" tabindex="0" title="Clic secundario para conocer Matick">Morlet</span><button type="button" id="api-monitor-open" class="ghost" aria-haspopup="dialog">API</button><button type="button" id="menu-global" class="ghost" aria-haspopup="dialog" title="Menú de comandos (Ctrl+K)">Menú</button><span id="connected-dot" class="dot" hidden aria-hidden="true"></span><span id="status" class="sr-only">Sin autenticar</span><div class="ubicacion-control"><button type="button" id="ubicacion-btn" class="ubicacion-btn" aria-expanded="false" aria-controls="ubicacion-panel"><span aria-hidden="true">⌖</span> Ubicación</button><div id="ubicacion-panel" class="ubicacion-panel" hidden><div class="ubicacion-head"><span class="ubicacion-icono" aria-hidden="true">⌖</span><div><strong>Tu ubicación</strong><small>Consulta puntual en esta PC</small></div><button type="button" id="ubicacion-cerrar" aria-label="Cerrar ubicación">×</button></div><p id="ubicacion-estado" role="status">Consulta la ubicación proporcionada por Windows.</p><div id="ubicacion-datos" class="ubicacion-datos" hidden><span id="ubicacion-coordenadas"></span><small id="ubicacion-precision"></small><small id="ubicacion-hora"></small></div><div class="ubicacion-acciones"><button type="button" id="ubicacion-actualizar">Actualizar</button><button type="button" id="ubicacion-borrar">Borrar lectura</button></div><small class="ubicacion-privacidad">Se consulta solo al pulsar; la última lectura permanece temporalmente en memoria.</small></div></div><button id="connect-button" class="ghost">Conectar</button><button type="button" id="right-toggle" class="panel-toggle" aria-label="Ocultar el panel derecho" aria-expanded="true" title="Ocultar o mostrar el panel derecho (Ctrl+Shift+B)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/><path class="chev" d="M8 9l3 3-3 3"/></svg></button></div>
+      <div class="toolbar-right"><span id="morlet-firma" class="morlet-firma" tabindex="0" title="Clic secundario para conocer Matick">Morlet</span><button type="button" id="menu-global" class="ghost" aria-haspopup="dialog" title="Menú de comandos (Ctrl+K)">Menú</button><span id="connected-dot" class="dot" hidden aria-hidden="true"></span><span id="status" class="sr-only">Sin autenticar</span><div class="ubicacion-control"><button type="button" id="ubicacion-btn" class="ubicacion-btn" aria-expanded="false" aria-controls="ubicacion-panel"><span aria-hidden="true">⌖</span> Ubicación</button><div id="ubicacion-panel" class="ubicacion-panel" hidden><div class="ubicacion-head"><span class="ubicacion-icono" aria-hidden="true">⌖</span><div><strong>Tu ubicación</strong><small>Consulta puntual en esta PC</small></div><button type="button" id="ubicacion-cerrar" aria-label="Cerrar ubicación">×</button></div><p id="ubicacion-estado" role="status">Consulta la ubicación proporcionada por Windows.</p><div id="ubicacion-datos" class="ubicacion-datos" hidden><span id="ubicacion-coordenadas"></span><small id="ubicacion-precision"></small><small id="ubicacion-hora"></small></div><div class="ubicacion-acciones"><button type="button" id="ubicacion-actualizar">Actualizar</button><button type="button" id="ubicacion-borrar">Borrar lectura</button></div><small class="ubicacion-privacidad">Se consulta solo al pulsar; la última lectura permanece temporalmente en memoria.</small></div></div><button id="connect-button" class="ghost">Conectar</button><button type="button" id="right-toggle" class="panel-toggle" aria-label="Ocultar el panel derecho" aria-expanded="true" title="Ocultar o mostrar el panel derecho (Ctrl+Shift+B)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/><path class="chev" d="M8 9l3 3-3 3"/></svg></button></div>
     </header>
     <section class="view homepage" id="view-workspace">
       <div class="morlet-view-badge" aria-hidden="true">MORLET · MATICK STUDIO LM v2.0 · TRABAJO</div>
@@ -703,6 +705,7 @@
       <div class="ext-cabeza">
         <div><h2>Mascota / API</h2><p>Todas las señales que llegan a Matick por API, apps externas y módulos: DeepSeek Harness, API OpenAI, Mini Clare, Morlet Reloj, Tal, Hermes, OpenJarvis, Gemini y Objetivos autónomos.</p></div>
         <div class="ext-head-actions">
+          <button type="button" id="api-monitor-open" class="ghost" aria-haspopup="dialog">Monitor de API</button>
           <button type="button" class="ghost obj-head-btn" id="ext-open-objetivos" title="Abrir panel de Objetivos persistentes">○ <span>Objetivos</span></button>
           <div class="ext-filtros" role="group" aria-label="Filtrar por origen"><button type="button" class="ext-filtro activo" data-origen="">Todos</button></div>
         </div>

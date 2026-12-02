@@ -1,5 +1,11 @@
 # Bitacora de Actualizaciones - Matick Studio LM
 
+## [2026-12-02] Navegación lateral de Chat, Trabajo, API, Nube IA y Vista web
+- Chat y Trabajo quedan como los únicos modos principales en la barra lateral.
+- API, Nube IA y Vista web aparecen como accesos laterales únicos; el monitor de API vive dentro de su vista.
+- Se conservó la navegación interna de herramientas y se quitó la duplicación de Vista web y Nube.
+- Verificación: 3/3 pruebas de estructura aprobadas contra el checkout y contra la instalación local; `app.js` pasó `node --check`. La instalación conservaba funciones posteriores del snapshot, por lo que se actualizaron solo los bloques de navegación.
+
 ## [2026-12-02] WebView de Matick integrado con Nube IA y J.A.R.V.I.S.
 - La vista Web de Matick busca con Nube IA y abre fuentes dentro del visor aislado. Cuando Nube IA falla, usa el buscador local de Matick. Los enlaces se validan y el texto no confiable se inserta como texto.
 - J.A.R.V.I.S. solicita permiso de cámara desde su propia vista, muestra el estado real del video y conserva FFmpeg como respaldo cuando OpenCV no está disponible.
