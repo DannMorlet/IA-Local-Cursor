@@ -5,9 +5,11 @@
 <title>Morlet · Matick Studio LM v2.0 · Trabajo</title>
 <link rel="icon" type="image/png" href="/app/matick-logo.png">
 <link rel="stylesheet" href="/app/style.css?v=20261113-seguir1">
-<link rel="stylesheet" href="/app/clare.css?v=20261123-claresize1">
+<link rel="stylesheet" href="/app/clare.css?v=20261201-duopets3">
+<link rel="stylesheet" href="/app/sala_agentes.css?v=20261201-unir1">
+<link rel="stylesheet" href="/app/sala_escena.css?v=20261201-espacios1">
 <link rel="stylesheet" href="/app/diseno3d.css?v=20261127-mem3d2"><link rel="stylesheet" href="/app/visor3d.css?v=20261120-3d2">
-<link rel="stylesheet" href="/app/tema.css?v=20261128-objetivo-perfil1"><link rel="stylesheet" href="/app/vertical.css?v=20261121-clareopt2"><link rel="stylesheet" href="/app/agentes.css?v=20261119-aglive1"><link rel="stylesheet" href="/app/claude.css?v=20261120-juegosia1"><link rel="stylesheet" href="/app/openjarvis.css?v=20261116-imagenes1"><link rel="stylesheet" href="/app/hermes.css?v=20261117-hermes1"><link rel="stylesheet" href="/app/gemini.css?v=20261119-gemini2"><link rel="stylesheet" href="/app/reversa.css?v=20261116-reversa2"><link rel="stylesheet" href="/app/musica.css?v=20261126-musica2"><link rel="stylesheet" href="/app/juegos-studio.css?v=20261127-fc1"><link rel="stylesheet" href="/app/orquestador.css?v=20261127-orq2"><link rel="stylesheet" href="/app/graffiti.css?v=20261118-graffiti2"><link rel="stylesheet" href="/app/office.css?v=20261127-mem3d1"><link rel="stylesheet" href="/app/orden.css?v=20261127-ux2"><link rel="stylesheet" href="/app/compositor_pro.css?v=20261129-esfuerzo2"><link rel="stylesheet" href="/app/consola-panel.css?v=20261123-consola2"><link rel="stylesheet" href="/app/panel-claude.css?v=20261124-panel3">
+<link rel="stylesheet" href="/app/tema.css?v=20261201-docvivo3"><link rel="stylesheet" href="/app/vertical.css?v=20261129-inline1"><link rel="stylesheet" href="/app/agentes.css?v=20261119-aglive1"><link rel="stylesheet" href="/app/claude.css?v=20261120-juegosia1"><link rel="stylesheet" href="/app/openjarvis.css?v=20261116-imagenes1"><link rel="stylesheet" href="/app/hermes.css?v=20261117-hermes1"><link rel="stylesheet" href="/app/gemini.css?v=20261119-gemini2"><link rel="stylesheet" href="/app/reversa.css?v=20261116-reversa2"><link rel="stylesheet" href="/app/musica.css?v=20261126-musica2"><link rel="stylesheet" href="/app/juegos-studio.css?v=20261127-fc1"><link rel="stylesheet" href="/app/orquestador.css?v=20261127-orq2"><link rel="stylesheet" href="/app/video-studio.css?v=20261201-ohf1"><link rel="stylesheet" href="/app/oficina.css?v=20261201-of1"><link rel="stylesheet" href="/app/graffiti.css?v=20261118-graffiti2"><link rel="stylesheet" href="/app/office.css?v=20261127-mem3d1"><link rel="stylesheet" href="/app/orden.css?v=20261127-ux2"><link rel="stylesheet" href="/app/compositor_pro.css?v=20261129-esfuerzo2"><link rel="stylesheet" href="/app/consola-panel.css?v=20261123-consola2"><link rel="stylesheet" href="/app/panel-claude.css?v=20261124-panel3">
 </head>
 <body>
 <div class="shell">
@@ -19,6 +21,7 @@
     <button type="button" data-view="motors" class="rail-button" aria-label="Motores" title="Motores"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></svg></button>
     <button type="button" data-view="tools" class="rail-button" aria-label="Herramientas MCP" title="Herramientas MCP"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a2 2 0 1 0 2.8 2.8l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.8-2.8 2.3-2.3Z"/></svg></button>
     <button type="button" data-view="rags" class="rail-button" aria-label="Conocimiento RAG" title="Conocimiento RAG">▤</button>
+    <button type="button" data-view="webview" class="rail-button" aria-label="Vista previa web" title="Vista previa web dentro de Matick">▣</button>
     <button type="button" data-view="graffiti" class="rail-button" aria-label="Mapa Graffiti" title="Mapa de conocimiento Graffiti">◉</button>
     <span class="rail-sep" aria-hidden="true"></span>
     <button type="button" id="office-rail" data-view="office" class="rail-button" aria-label="Office IA" title="Office IA: GenOffice, HermesOffice y OfficeCLI"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.5H7a2.5 2.5 0 0 0-2.5 2.5v14A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V8L14 2.5Z"/><path d="M14 2.5V8h5.5"/><path d="M8.5 13h7M8.5 16.5h5"/></svg></button>
@@ -39,6 +42,7 @@
     <button type="button" id="rail-tasks" class="rail-button" aria-label="Feeds" title="Feeds y noticias"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/></svg></button>
     <span class="rail-spacer"></span>
     <button type="button" id="clare-toggle" class="rail-clare" aria-label="Mostrar Mini Clare" aria-pressed="false" title="Clic: mostrar u ocultar; clic secundario: ajustar Mini Clare"><img src="/app/mini-clare-cara.png" alt="" width="34" height="34" draggable="false"></button>
+    <button type="button" id="leon-toggle" class="rail-clare rail-leon" aria-label="Mostrar Mini Leon" aria-pressed="false" title="Mostrar u ocultar Mini Leon"><img src="/app/mini-leon-cara.png" alt="" width="34" height="34" draggable="false"></button>
   </div>
   <aside class="sidebar">
     <div class="brand"><img class="brand-logo" src="/app/matick-logo.png" alt="" width="34" height="34" draggable="false"><span><strong>Morlet · Matick</strong><small>Studio LM v2.0</small></span><button type="button" id="sidebar-collapse" class="brand-arrow" aria-label="Ocultar el menú" title="Ocultar el menú">«</button></div>
@@ -53,6 +57,7 @@
       <button class="nav" data-view="models"><span class="nav-ico" aria-hidden="true">◈</span> <span>Modelos IA</span></button>
       <button class="nav" data-view="motors"><span class="nav-ico" aria-hidden="true">⚡</span> <span>Motores</span></button>
       <button class="nav" data-view="tools"><span class="nav-ico" aria-hidden="true">🛠</span> <span>Herramientas MCP</span></button>
+      <button class="nav" data-view="webview"><span class="nav-ico" aria-hidden="true">▣</span> <span>Vista previa web</span></button>
       <button class="nav" data-view="rags"><span class="nav-ico" aria-hidden="true">▤</span> <span>Conocimiento RAG</span></button>
       <button class="nav" data-view="graffiti" aria-label="Graffiti" title="Mapa y consultas del proyecto"><span class="nav-ico" aria-hidden="true">◉</span> <span>Graffiti · Mapa</span></button>
       <span class="side-group-label">Estudios y agentes</span>
@@ -62,6 +67,8 @@
       <button type="button" id="openjarvis-sidebar" data-view="openjarvis" class="nav" aria-label="OpenJarvis" title="OpenJarvis: chat local"><span class="nav-ico" aria-hidden="true">🤖</span> <span>OpenJarvis</span></button>
       <button type="button" id="reversa-sidebar" data-view="reversa" class="nav" aria-label="Reversa Studio" title="Descompilar y clonar apps estilo GitReverse"><span class="nav-ico" aria-hidden="true">🧬</span> <span>Reversa · Clonar App</span></button>
       <button type="button" id="musica-sidebar" data-view="musica" class="nav" aria-label="Música Studio" title="Crea canciones con voces IA, stems y mezclas estilo Google Flow Music"><span class="nav-ico" aria-hidden="true">🎵</span> <span>Música Studio IA</span></button>
+      <button type="button" id="oficina-sidebar" data-view="oficina" class="nav" aria-label="Oficina de agentes" title="Tus sesiones de Claude Code en vivo: quién trabaja, quién te espera y repetición del día"><span class="nav-ico" aria-hidden="true">🏢</span> <span>Oficina de agentes</span></button>
+      <button type="button" id="video-studio-sidebar" data-view="video-studio" class="nav" aria-label="Video Studio" title="Open Higgsfield: una idea → video completo con ComfyUI y los modelos de Matick"><span class="nav-ico" aria-hidden="true">🎬</span> <span>Video Studio IA</span></button>
       <button type="button" id="juegos-studio-sidebar" data-view="juegos-studio" class="nav" aria-label="Creador de Juegos 3D" title="Crea videojuegos 3D jugables conectando Blender 5.3, Música IA, Voces y NPCs IA"><span class="nav-ico" aria-hidden="true">🕹️</span> <span>Creador de Juegos 3D</span></button>
       <button type="button" id="orquestador-sidebar" data-view="orquestador" class="nav" aria-label="Orquestador IA" title="Modelo de Decisión + Enrutador: elige el mejor modelo y ejecuta el proyecto completo"><span class="nav-ico" aria-hidden="true">🧭</span> <span>Orquestador IA</span></button>
       <button type="button" class="nav" data-view="diseno3d" title="Blender y FreeCAD"><span class="nav-ico" aria-hidden="true">◇</span> <span>Diseño 3D</span></button>
@@ -75,21 +82,25 @@
       <button type="button" id="matick-link-nav" class="nav" title="Abrir ajustes de Matick Link" aria-label="Matick Link"><span class="nav-ico" aria-hidden="true">▣</span> <span>Matick Link</span></button>
       <button type="button" class="nav manguito-boton" title="Abrir Manguito"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7c-3 1-4 4-3.4 7.1.7 3.6 3.1 5.9 6.2 5.9 3.4 0 6.6-3.5 7-7 .4-3.1-1.1-5.5-4.1-6.3C11.9 6.2 10 6.4 8 7Z"/><path d="M11 7c-.2-2.3 1.2-4 3.3-4.5M12.5 4.7c1.5-.9 3.1-.8 4.4.2-1.5 1.1-3 1-4.4-.2Z"/></svg> <span>Manguito</span></button>
       <a class="nav game-300hz-nav" href="/app/game-300hz" aria-label="Panel Game 300 Hz" title="Control y telemetría de juego"><span class="nav-ico" aria-hidden="true">🎮</span> <span>Game 300 Hz</span></a>
-      <a class="nav jarvis-3d-nav" href="/app/jarvis-3d" aria-label="HUD J.A.R.V.I.S. Mark 59" title="Control por gestos, holograma 3D e impresora 3D"><span class="nav-ico" aria-hidden="true">🤖</span> <span>Mark 59 · 3D Gestos</span></a>
+      <a class="nav jarvis-3d-nav" href="/app/jarvis-3d" target="_blank" rel="noopener" aria-label="HUD J.A.R.V.I.S. Mark 59" title="Control por gestos, holograma 3D e impresora 3D"><span class="nav-ico" aria-hidden="true">🤖</span> <span>Mark 59 · 3D Gestos</span></a>
       <button type="button" id="ojo-sidebar" class="nav ojo-boton" aria-label="Ojo de Dios" title="Ojo de Dios"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Ojo de Dios</span></button>
       <button type="button" id="clare-sidebar" class="nav"><img class="nav-face" src="/app/mini-clare-cara.png" alt="" width="20" height="20" draggable="false"> <span>Mini Clare</span></button>
+      <button type="button" id="leon-sidebar" class="nav"><img class="nav-face" src="/app/mini-leon-cara.png" alt="" width="20" height="20" draggable="false"> <span>Mini Leon</span></button>
     </nav>
     <div id="side-lists" class="side-lists"></div>
     <div id="sidebar-tasks" class="sidebar-tasks" hidden></div>
     <button type="button" id="clare-card" class="sidebar-bottom clare-card" aria-pressed="false" title="Mostrar u ocultar a Mini Clare en tu escritorio"><img class="clare-face" src="/app/mini-clare-cara.png" alt="" width="40" height="40" draggable="false"><span class="clare-card-text"><strong>Mini Clare</strong><small id="clare-card-status">Comprobando…</small></span><span class="clare-card-switch" aria-hidden="true"></span></button>
+    <button type="button" id="leon-card" class="sidebar-bottom clare-card leon-card" aria-pressed="false" title="Mostrar u ocultar a Mini Leon"><img class="clare-face" src="/app/mini-leon-cara.png" alt="" width="40" height="40" draggable="false"><span class="clare-card-text"><strong>Mini Leon</strong><small id="leon-card-status">Compañero de trabajo</small></span><span class="clare-card-switch" aria-hidden="true"></span></button>
+    <button type="button" id="sala-card" class="sidebar-bottom clare-card sala-card" title="Abrir la sala donde Mini Clare y Mini Leon platican, planean y trabajan (y tú te metes)"><span class="clare-face" aria-hidden="true" style="font-size:26px;line-height:40px;text-align:center;width:40px">🗣️</span><span class="clare-card-text"><strong>Sala</strong><small>Mini Clare &amp; Mini Leon</small></span></button>
   </aside>
   <main class="content">
     <header class="toolbar">
       <div class="breadcrumbs"><strong class="brand-morlet-top">Morlet</strong><span class="slash"> · </span><strong>Matick Studio LM</strong><button type="button" class="matick-version" data-matick-version title="Clic secundario para ver la fecha de la versión" aria-label="Morlet · Matick Studio LM versión 2.0, 19 de noviembre de 2026">v2.0</button><span class="slash"> / </span><span id="view-name">Trabajo</span></div>
-      <div class="mode-switch" role="group" aria-label="Cambiar entre chat y trabajo">
+      <div class="mode-switch" role="group" aria-label="Cambiar entre chat, trabajo y vista previa web">
         <button type="button" class="mode-tab" data-view="chat">Chat</button>
         <button type="button" class="mode-tab" data-view="externos" title="Lo que hablan la mascota Mini Clare, Morlet Reloj y las apps por API">Mascota / API</button>
         <button type="button" class="mode-tab active" data-view="workspace">Trabajo</button>
+        <button type="button" id="webview-tab" class="mode-tab" data-view="webview" title="Abrir páginas y proyectos web dentro de Matick">Vista web</button>
         <button type="button" id="nube-matick" class="mode-tab" data-externo="https://huggingface.co/spaces/danymorlet/Matick-Nube" aria-label="Nube: abrir Matick Nube en Hugging Face" title="Abre Matick Nube en Hugging Face">Nube</button>
       </div>
       <div class="toolbar-right"><span id="morlet-firma" class="morlet-firma" tabindex="0" title="Clic secundario para conocer Matick">Morlet</span><button type="button" id="api-monitor-open" class="ghost" aria-haspopup="dialog">API</button><button type="button" id="menu-global" class="ghost" aria-haspopup="dialog" title="Menú de comandos (Ctrl+K)">Menú</button><span id="connected-dot" class="dot" hidden aria-hidden="true"></span><span id="status" class="sr-only">Sin autenticar</span><div class="ubicacion-control"><button type="button" id="ubicacion-btn" class="ubicacion-btn" aria-expanded="false" aria-controls="ubicacion-panel"><span aria-hidden="true">⌖</span> Ubicación</button><div id="ubicacion-panel" class="ubicacion-panel" hidden><div class="ubicacion-head"><span class="ubicacion-icono" aria-hidden="true">⌖</span><div><strong>Tu ubicación</strong><small>Consulta puntual en esta PC</small></div><button type="button" id="ubicacion-cerrar" aria-label="Cerrar ubicación">×</button></div><p id="ubicacion-estado" role="status">Consulta la ubicación proporcionada por Windows.</p><div id="ubicacion-datos" class="ubicacion-datos" hidden><span id="ubicacion-coordenadas"></span><small id="ubicacion-precision"></small><small id="ubicacion-hora"></small></div><div class="ubicacion-acciones"><button type="button" id="ubicacion-actualizar">Actualizar</button><button type="button" id="ubicacion-borrar">Borrar lectura</button></div><small class="ubicacion-privacidad">Se consulta solo al pulsar; la última lectura permanece temporalmente en memoria.</small></div></div><button id="connect-button" class="ghost">Conectar</button><button type="button" id="right-toggle" class="panel-toggle" aria-label="Ocultar el panel derecho" aria-expanded="true" title="Ocultar o mostrar el panel derecho (Ctrl+Shift+B)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/><path class="chev" d="M8 9l3 3-3 3"/></svg></button></div>
@@ -97,7 +108,7 @@
     <section class="view homepage" id="view-workspace">
       <div class="morlet-view-badge" aria-hidden="true">MORLET · MATICK STUDIO LM v2.0 · TRABAJO</div>
       <div class="home-center">
-        <div class="welcome-mark" aria-hidden="true"><span>⚡</span></div>
+        <div class="welcome-mark con-clare" id="welcome-mark"><button type="button" class="welcome-clare" id="welcome-clare" aria-label="Mini Clare te saluda (haz clic para que brinque)"><i class="welcome-clare-sprite" id="welcome-clare-sprite"></i></button></div>
         <h1>¿En qué trabajamos, Morlet?</h1>
         <p class="home-subtitle">Matick Studio LM v2.0 · Tu espacio personal para crear, programar y experimentar.</p>
         <form id="home-form" class="home-composer">
@@ -156,6 +167,80 @@
       <div class="oj-lista conversation" id="oj-lista" aria-live="polite"></div>
       <div class="oj-adjuntos" id="oj-adjuntos" hidden aria-label="Imágenes por enviar"></div>
       <form class="oj-escribir" id="oj-form"><input type="file" id="oj-archivo" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" multiple hidden><button type="button" id="oj-adjuntar" class="ghost oj-adjuntar" aria-label="Adjuntar imagen" title="Adjuntar imagen (también puedes pegar con Ctrl+V o arrastrarla)">🖼</button><label class="sr-only" for="oj-texto">Mensaje para OpenJarvis</label><textarea id="oj-texto" rows="2" placeholder="Enciende OpenJarvis para escribirle…"></textarea><button type="submit" id="oj-enviar" class="primary" disabled>Enviar</button></form>
+    </section>
+    <section class="view hidden" id="view-oficina" aria-label="Oficina de agentes">
+      <div class="morlet-view-badge" aria-hidden="true">MORLET · MATICK STUDIO LM v2.0 · OFICINA</div>
+      <div class="of-cabeza">
+        <div><h2>🏢 Oficina de agentes</h2><p>Cada sesión de Claude Code es un agente en su escritorio. Mira quién trabaja, quién te espera y rebobina el día.</p></div>
+        <div class="of-controles">
+          <span id="of-totales" class="of-chip" aria-live="polite">…</span>
+          <label class="sr-only" for="of-fecha">Día</label><select id="of-fecha"></select>
+          <button type="button" id="of-vivo" class="primary" aria-pressed="true">● En vivo</button>
+        </div>
+      </div>
+      <div class="of-cuerpo">
+        <div class="of-escena-caja"><svg id="of-escena" class="of-escena" role="img" aria-label="Plano de la oficina"></svg><p id="of-vacio" class="of-vacio" hidden>Aún no hay actividad este día. Abre una sesión de Claude Code y aparecerá aquí.</p></div>
+        <aside class="of-lateral">
+          <section class="of-panel of-necesitan"><h3>Te necesitan <span id="of-necesitan-n" class="of-num">0</span></h3><div id="of-necesitan"></div></section>
+          <section class="of-panel of-feed-panel">
+            <h3>Qué está haciendo la oficina</h3>
+            <div class="of-filtros" role="group" aria-label="Filtrar actividad"><button type="button" data-filtro="todo" class="activo">Todo</button><button type="button" data-filtro="acciones">Acciones</button><button type="button" data-filtro="mensajes">Mensajes</button><button type="button" data-filtro="deploys">Deploys</button></div>
+            <ol id="of-feed" class="of-feed"></ol>
+          </section>
+        </aside>
+      </div>
+      <div class="of-linea">
+        <div class="of-linea-cabeza"><strong id="of-hora">--:--</strong><span class="of-leyenda"><i class="l-acc"></i>acciones <i class="l-msg"></i>tus mensajes <i class="l-esp"></i>esperas <i class="l-dep"></i>deploys</span></div>
+        <svg id="of-grafica" class="of-grafica" aria-hidden="true"></svg>
+        <label class="sr-only" for="of-rebobinar">Rebobinar el día</label><input id="of-rebobinar" type="range" min="0" max="1000" value="1000">
+      </div>
+    </section>
+    <section class="view hidden" id="view-video-studio" aria-label="Video Studio IA">
+      <div class="morlet-view-badge" aria-hidden="true">MORLET · MATICK STUDIO LM v2.0 · VIDEO STUDIO</div>
+      <div class="vs-cabeza">
+        <div><h2>🎬 Video Studio IA · Open Higgsfield</h2><p>Una idea → biblia, tomas, fotogramas FLUX, animación LTX, voz, música y subtítulos. Los modelos de Matick planean y revisan; ComfyUI renderiza con pesos guardados en <code>modelos/comfyui</code>.</p></div>
+        <div class="vs-chips" aria-live="polite"><span id="vs-chip-comfy" class="vs-chip">ComfyUI…</span><span id="vs-chip-colab" class="vs-chip">Colab…</span><span id="vs-chip-gpu" class="vs-chip">GPU…</span><button type="button" id="vs-refrescar" class="ghost">↻ Actualizar</button></div>
+      </div>
+      <p id="vs-recomendacion" class="vs-aviso" role="status"></p>
+      <div class="vs-rejilla">
+        <form class="vs-tarjeta" id="vs-form-modelos">
+          <h3>Modelos de Matick</h3>
+          <label>Planea (biblia y tomas)<select id="vs-modelo-plan"></select></label>
+          <label>Juez visual (revisa fotogramas)<select id="vs-modelo-vision"></select></label>
+          <small>«El que esté cargado» usa el modelo activo en Modelos IA. El juez necesita un modelo con visión (👁).</small>
+          <button type="submit" class="primary">Guardar modelos</button>
+        </form>
+        <form class="vs-tarjeta" id="vs-form-conexion">
+          <h3>Dónde se renderiza</h3>
+          <label>ComfyUI local<input id="vs-comfy-url" type="url" placeholder="http://127.0.0.1:8188"></label>
+          <label>Túnel de Google Colab<input id="vs-colab-url" type="url" placeholder="https://….trycloudflare.com"></label>
+          <small>Arranca ComfyUI con <code>--extra-model-paths-config</code> apuntando a <code id="vs-yaml"></code> para que lea los pesos de Matick.</small>
+          <button type="submit" class="primary">Guardar conexión</button>
+        </form>
+        <form class="vs-tarjeta" id="vs-form-nuevo">
+          <h3>Nuevo video</h3>
+          <label>Idea<textarea id="vs-idea" rows="3" maxlength="600" required placeholder="Un farero encuentra un mensaje en una botella…"></textarea></label>
+          <div class="vs-fila">
+            <label>Nombre<input id="vs-nombre" required pattern="[a-z0-9][a-z0-9-]{1,48}" placeholder="faro-botella"></label>
+            <label>Tipo<select id="vs-plantilla"><option value="historia">Historia</option><option value="producto">Anuncio de producto</option><option value="musical">Video musical</option></select></label>
+          </div>
+          <div class="vs-fila">
+            <label>Segundos<input id="vs-duracion" type="number" min="5" max="180" value="30"></label>
+            <label>Formato<select id="vs-aspecto"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:5</option></select></label>
+          </div>
+          <button type="submit" class="primary">Crear proyecto</button>
+        </form>
+      </div>
+      <div class="vs-tarjeta">
+        <h3>Proyectos</h3>
+        <div id="vs-proyectos" class="vs-proyectos"></div>
+        <pre id="vs-salida" class="vs-salida" aria-live="polite" hidden></pre>
+      </div>
+      <div class="vs-tarjeta">
+        <h3>Pesos de ComfyUI en Matick <small id="vs-pesos-total"></small></h3>
+        <div id="vs-pesos" class="vs-pesos"></div>
+      </div>
+      <details class="vs-tarjeta"><summary><h3>Los 37 skills</h3></summary><ul id="vs-skills" class="vs-skills"></ul></details>
     </section>
     <section class="view hidden" id="view-hermes" aria-label="Hermes">
       <div class="morlet-view-badge" aria-hidden="true">MORLET · MATICK STUDIO LM v2.0 · HERMES</div>
@@ -642,7 +727,7 @@
             <label class="jgs-field" for="jgs-motor-3d">Modelado 3D (Blender / FreeCAD)
               <select id="jgs-motor-3d">
                 <option value="blender" selected>Blender 5.3 (.glb PBR orgánico)</option>
-                <option value="freecad">FreeCAD 1.1.4 (CAD BRep + .FCStd + .STEP + .glb)</option>
+                <option value="freecad">FreeCAD 26.3.0 (CAD BRep + .FCStd + .STEP + .glb)</option>
                 <option value="mixto">Mixto (FreeCAD CAD + Blender 5.3)</option>
                 <option value="ninguno">Sin modelado externo (rápido WebGL)</option>
               </select>
@@ -714,6 +799,30 @@
       <span id="chat-stats" class="sr-only" aria-live="polite"></span>
       <div class="conversation" id="conversation" aria-live="polite"><div class="welcome"><span class="mini-logo">◈</span><h2>Matick está listo cuando tú lo estés.</h2><p>Selecciona un modelo y escribe tu primera instrucción.</p></div></div>
       <form class="composer" id="chat-form"><label class="sr-only" for="prompt">Escribe a Matick</label><textarea id="prompt" rows="3" placeholder="Escribe a Matick…   Enter envía · Shift + Enter nueva línea · /compact resume el contexto" maxlength="520000" required></textarea><div class="composer-bottom"><div class="composer-controls"><span id="model-chip">Modelo sin seleccionar</span><button type="button" class="mode-control" id="chat-web-toggle" aria-pressed="false" title="Consulta internet en modo Chat normal (solo lectura, rápido y seguro)">🌐 Buscar web</button><button type="button" class="mode-control" id="reasoning-toggle" aria-pressed="false" title="Activa herramientas locales completas (modo Trabajo)">Trabajo · apagado</button><label class="mode-control approval-control" for="approval-mode">Aprobación <select id="approval-mode" aria-label="Modo de aprobación"><option value="ask">Pedir aprobación</option><option value="smart">Aprobar por mí</option><option value="automatic">Ejecutar automáticamente</option><option value="full">Acceso completo</option></select></label></div><button type="submit" class="send-circle" id="send-chat" aria-label="Enviar" title="Enviar (Enter)"><svg class="send-plane" viewBox="0 0 24 24" aria-hidden="true"><path class="plane-top" d="M3.2 4.1c-.5-.9.4-1.9 1.4-1.5l16.6 8.2c.9.4.9 1.7 0 2.1L12 12 3.9 11 3.2 4.1z"/><path class="plane-bottom" d="M3.9 13 12 12l9.2.9-16.6 8.3c-1 .5-1.9-.6-1.4-1.5l.7-6.7z"/></svg></button></div><p class="composer-note" id="composer-mode-note">Chat: conversación rápida y búsqueda web cuando haga falta. Trabajo: ejecuta tareas con herramientas y habilidades; puedes cambiar de modo en cualquier momento.</p></form>
+    </section>
+    <section class="view hidden" id="view-webview" aria-labelledby="webview-title">
+      <div class="morlet-view-badge" aria-hidden="true">MORLET · MATICK STUDIO LM v2.0 · VISTA PREVIA WEB</div>
+      <div class="webview-heading">
+        <div><div class="eyebrow">PROYECTOS WEB</div><h1 id="webview-title">Vista previa web</h1><p>Abre una página de desarrollo o carga un HTML para revisarlo aquí, dentro de Matick.</p></div>
+      </div>
+      <form class="webview-url-form" id="webview-url-form">
+        <label class="sr-only" for="webview-url">Dirección de la página</label>
+        <input id="webview-url" type="text" inputmode="url" autocomplete="url" placeholder="https://… o http://localhost:3000" aria-label="Dirección de la página">
+        <button class="primary" type="submit">Abrir</button>
+        <button class="ghost" type="button" id="webview-reload">↻ Actualizar</button>
+      </form>
+      <div class="webview-files" aria-label="Cargar archivos de vista previa">
+        <label>HTML <input id="webview-html-file" type="file" accept=".html,.htm,text/html"></label>
+        <label>CSS <input id="webview-css-file" type="file" accept=".css,text/css"></label>
+        <label>JavaScript <input id="webview-js-file" type="file" accept=".js,.mjs,text/javascript"></label>
+        <button type="button" class="ghost" id="webview-render-files">Previsualizar archivos</button>
+        <span class="webview-file-note">Hasta 2 MB por archivo. La vista local está aislada de Matick.</span>
+      </div>
+      <div class="webview-toolbar" role="toolbar" aria-label="Tamaño de la vista previa">
+        <span id="webview-status" role="status" aria-live="polite">Escribe una dirección web o carga un archivo HTML.</span>
+        <span class="webview-size-controls"><button type="button" class="ghost" id="webview-desktop" aria-pressed="true">Escritorio</button><button type="button" class="ghost" id="webview-mobile" aria-pressed="false">Móvil</button></span>
+      </div>
+      <div class="webview-frame-wrap"><iframe id="webview-frame" title="Vista previa aislada del proyecto web" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>
     </section>
     <section class="view hidden" id="view-models">
       <div class="morlet-view-badge" aria-hidden="true">MORLET · MATICK STUDIO LM v2.0 · MODELOS IA</div>
@@ -951,6 +1060,7 @@
           <h3 class="motor-grupo-titulo"><span class="motor-grupo-ico">🎙️</span>Audio y voz</h3>
           <div class="motor-row"><div><strong>Versión de whisper.cpp</strong><small id="motor-whisper">Consultando instalación local…</small></div><div class="motor-controls"><code id="motor-whisper-version">—</code><button type="button" class="ghost" data-gestionar="whisper.cpp">Instalar o actualizar</button></div></div>
           <div class="motor-row"><div><strong>Versión de audio.cpp</strong><small id="motor-audio">Consultando instalación local…</small></div><div class="motor-controls"><code id="motor-audio-version">—</code><button type="button" class="ghost" data-gestionar="audio.cpp">Instalar o actualizar</button></div></div>
+          <div class="motor-row"><div><strong>Modelo de voz · Qwen3 ASR 0.6B</strong><small id="motor-audio-asr-model">Necesario para transcribir notas de voz en audio.cpp.</small></div><div class="motor-controls"><code id="motor-audio-asr-model-version">—</code><button type="button" class="ghost" data-gestionar="audio.cpp-asr-model">Descargar e instalar · 1.15 GB</button></div></div>
         </div>
         <div class="motor-grupo" data-mcategory="sistema">
           <h3 class="motor-grupo-titulo"><span class="motor-grupo-ico">🧩</span>Runtime y control de PC</h3>
@@ -1223,7 +1333,7 @@
           <article class="design3d-card"><div class="design3d-icon">✦</div><h2>Blender</h2><p>Modelado, animación y renderizado 3D. Gratuito y de código abierto.</p><small id="design3d-blender-status">Consultando instalación…</small><button class="primary" type="button" data-open-3d="blender">Abrir Blender</button></article>
           <article class="design3d-card"><div class="design3d-icon">⌑</div><h2>FreeCAD</h2><p>Diseña piezas y ensamblajes paramétricos. Gratuito y de código abierto.</p><small id="design3d-freecad-status">Consultando instalación…</small><button class="primary" type="button" data-open-3d="freecad">Abrir FreeCAD</button></article>
           <article class="design3d-card"><div class="design3d-icon">◈</div><h2>Solid Edge</h2><p>CAD de Siemens. Community Edition es gratuita para proyectos personales no comerciales.</p><small>Software propietario · la descarga y licencia las proporciona Siemens</small><a class="design3d-link" href="https://resources.sw.siemens.com/en-US/download-solid-edge-community-edition/" target="_blank" rel="noopener noreferrer">Obtener en Siemens ↗</a></article>
-          <article class="design3d-card"><div class="design3d-icon">🤖</div><h2>J.A.R.V.I.S. Mark 59 · Gestos 3D</h2><p>Explora hologramas 3D, gira modelos con tus manos frente a la webcam y envíalos directo a tu impresora 3D.</p><small>Seguimiento local 0 VRAM · Cámara del recinto y voz en español</small><a class="design3d-link" href="/app/jarvis-3d">Abrir HUD Mark 59 ↗</a></article>
+          <article class="design3d-card"><div class="design3d-icon">🤖</div><h2>J.A.R.V.I.S. Mark 59 · Gestos 3D</h2><p>Explora hologramas 3D, gira modelos con tus manos frente a la webcam y envíalos directo a tu impresora 3D.</p><small>Seguimiento local 0 VRAM · Cámara del recinto y voz en español</small><a class="design3d-link" href="/app/jarvis-3d" target="_blank" rel="noopener">Abrir HUD Mark 59 ↗</a></article>
         </div>
         <p class="design3d-note" id="design3d-note" role="status">Las aplicaciones se abren en su propia ventana; los programas portátiles están en la carpeta de Matick.</p>
         <div id="design3d-gallery" class="design3d-gallery"></div>
@@ -1303,6 +1413,32 @@
   </div>
   <small id="clare-status" class="clare-status" role="status">Cargando recursos locales de Mini Clare…</small>
 </aside>
+<aside id="sala-panel" class="sala-panel" role="region" aria-label="Sala de Mini Clare y Mini Leon" hidden>
+  <div class="sala-cabeza"><h2>🗣️ Sala · Mini Clare &amp; Mini Leon</h2><button type="button" id="sala-cerrar" aria-label="Ocultar la sala" title="Ocultar (siguen platicando)">✕</button></div>
+  <p id="sala-estado" class="sala-estado" aria-live="polite">Lista</p>
+  <p id="sala-modelos" class="sala-modelos"></p>
+  <div id="sala-lista" class="sala-lista" aria-live="polite"></div>
+  <form id="sala-iniciar" class="sala-form">
+    <textarea id="sala-tema" rows="2" placeholder="¿De qué platican o qué hacen? Ej.: planeen y hagan un reel de mi bosque 3D"></textarea>
+    <select id="sala-modo" aria-label="Modo"><option value="trabajar">Planear y trabajar</option><option value="platicar">Solo platicar</option></select>
+    <select id="sala-modelo-leon" aria-label="Modelo de Mini Leon"><option value="mismo">Leon: mismo modelo que Clare (no duplica)</option></select>
+    <select id="sala-turnos" aria-label="Turnos máximos"><option value="8">8 turnos</option><option value="16" selected>16 turnos</option><option value="24">24 turnos</option></select>
+    <button type="submit">Abrir la sala</button>
+  </form>
+  <form id="sala-decir" class="sala-form" hidden>
+    <input type="text" id="sala-texto" maxlength="2000" placeholder="Métete a la plática, Mi Lord…" autocomplete="off">
+    <button type="submit">Decir</button>
+    <button type="button" id="sala-detener" class="sala-detener">Detener</button>
+  </form>
+</aside>
+<aside id="leon-widget" class="clare-widget leon-widget" role="region" aria-label="Mini Leon, compañero de trabajo" hidden>
+  <div class="clare-header" aria-label="Arrastrar ventana de Mini Leon">
+    <div><strong>🛡 Mini Leon · compañero de Matick</strong><small>Voz mexicana · listo para trabajar</small></div>
+    <button type="button" id="leon-close" aria-label="Ocultar a Mini Leon" title="Ocultar">✕</button>
+  </div>
+  <div class="clare-stage"><div id="leon-sprite" class="clare-sprite leon-sprite" role="img" aria-label="Mini Leon animado con traje azul de conejo"></div></div>
+  <p id="leon-message" class="clare-message" aria-live="polite">¡Qué onda, Mi Lord! Soy Mini Leon. Vamos a aterrizarlo y poner manos a la obra. 🐾</p>
+</aside>
 <div id="login-dialog" class="modal hidden" role="dialog" aria-modal="true" aria-label="Conectar a Matick"><form id="login-form" class="login-card"><div class="eyebrow">MORLET · MATICK STUDIO LM · V2.0</div><h2>Conecta tu espacio</h2><p>Introduce el token del rol <code>windows-dx12</code> o <code>matick-studio-lm</code>. No se guarda en el navegador ni en GitHub.</p><label class="field">Token del servidor <input id="token-input" type="password" autocomplete="off" minlength="16" required></label><button id="login-submit" class="primary block" type="submit">Entrar al espacio ↗</button><button id="cancel-login" class="ghost block" type="button">Cancelar</button><small id="login-error" role="status"></small></form></div>
 <div id="toast" role="status" class="toast hidden"></div>
 <dialog id="api-monitor" class="api-monitor" aria-labelledby="api-monitor-title">
@@ -1346,9 +1482,10 @@
   <div class="sk-sub" id="sk-count"></div>
   <div class="sk-list" id="sk-list"></div>
 </dialog>
-<script type="module" src="/app/consola-panel.js?v=20261123-consola2"></script><script type="module" src="/app/panel-claude.js?v=20261124-panel2"></script><script type="module" src="/app/sesiones-api.js?v=20261124-sesiones1"></script><script type="module" src="/app/app.js?v=20261129-esfuerzo1"></script><script type="module" src="/app/office.js?v=20261127-mem3d1"></script><script type="module" src="/app/openjarvis.js?v=20261116-imagenes1"></script><script type="module" src="/app/hermes.js?v=20261117-hermes2"></script><script type="module" src="/app/gemini.js?v=20261121-gemini1"></script><script type="module" src="/app/reversa.js?v=20261116-reversa3"></script><script type="module" src="/app/musica.js?v=20261126-musica2"></script><script type="module" src="/app/juegos-studio.js?v=20261127-fc1"></script><script type="module" src="/app/orquestador.js?v=20261127-orq2"></script><script type="module" src="/app/vertical.js?v=20261115-chatgpt1"></script>
+<script type="module" src="/app/consola-panel.js?v=20261123-consola2"></script><script type="module" src="/app/panel-claude.js?v=20261124-panel2"></script><script type="module" src="/app/sesiones-api.js?v=20261124-sesiones1"></script><script type="module" src="/app/app.js?v=20261201-identidad4"></script><script type="module" src="/app/office.js?v=20261127-mem3d1"></script><script type="module" src="/app/openjarvis.js?v=20261116-imagenes1"></script><script type="module" src="/app/hermes.js?v=20261117-hermes2"></script><script type="module" src="/app/gemini.js?v=20261121-gemini1"></script><script type="module" src="/app/reversa.js?v=20261116-reversa3"></script><script type="module" src="/app/musica.js?v=20261126-musica2"></script><script type="module" src="/app/juegos-studio.js?v=20261130-freecad263"></script><script type="module" src="/app/orquestador.js?v=20261127-orq2"></script><script type="module" src="/app/video-studio.js?v=20261201-ohf1"></script><script type="module" src="/app/oficina.js?v=20261201-of1"></script><script type="module" src="/app/vertical.js?v=20261115-chatgpt1"></script>
 <script type="module" src="/app/trabajo.js?v=20261127-jg1"></script><script type="module" src="/app/agentes.js?v=20261119-aglive1"></script><script type="module" src="/app/graffiti.js?v=20261118-graffiti2"></script>
-<script type="module" src="/app/clare.js?v=20261123-panel-oculto1"></script><script type="module" src="/app/camara-boton.js?v=20261116-webcam2"></script><script type="module" src="/app/externos.js?v=20261124-muse2"></script><script type="module" src="/app/compositor_pro.js?v=20261129-esfuerzo2"></script>
+<script type="module" src="/app/clare.js?v=20261201-identidad4"></script><script type="module" src="/app/mini_leon.js?v=20261201-escritorio1"></script><script type="module" src="/app/sala_agentes.js?v=20261201-evidencia5"></script><script type="module" src="/app/sala_escena.js?v=20261201-espacios1"></script><script type="module" src="/app/camara-boton.js?v=20261116-webcam2"></script><script type="module" src="/app/externos.js?v=20261201-docvivo4"></script><script type="module" src="/app/compositor_pro.js?v=20261129-esfuerzo2"></script>
+<script src="/app/webview-preview.js?v=20261201-webview1" defer></script>
 <dialog id="objetivos-dialog" class="objetivos-dialog" aria-labelledby="objetivos-titulo">
   <header class="objetivos-head">
     <div>
@@ -1386,7 +1523,7 @@
         <label for="objetivo-perfil">Profundidad del objetivo</label>
         <output id="objetivo-perfil-valor" for="objetivo-perfil">Equilibrado</output>
       </div>
-      <input id="objetivo-perfil" type="range" min="0" max="2" step="1" value="1" aria-label="Elegir objetivo Corto, Equilibrado o Completo">
+      <input id="objetivo-perfil" type="range" min="0" max="2" step="1" value="2" aria-label="Elegir objetivo Corto, Equilibrado o Completo">
       <div class="objetivo-perfil-labels" aria-hidden="true">
         <span><b>Corto</b><small>Rápido · sin revisión larga</small></span>
         <span><b>Equilibrado</b><small>Plan + tres revisiones</small></span>

@@ -1,6 +1,6 @@
 # Matick Studio LM
 
-Código fuente curado de Matick Studio LM, actualizado al 29 de noviembre de 2026. Incluye el backend local, interfaz web, Matick Code CLI, integraciones, herramientas y pruebas disponibles en el proyecto.
+Código fuente curado de Matick Studio LM, actualizado al 2 de diciembre de 2026. Incluye el backend local, interfaz web, Matick Code CLI, integraciones, herramientas y pruebas disponibles en el proyecto.
 
 ## Estructura
 
@@ -20,3 +20,12 @@ Este repositorio contiene código y documentación técnica. Los modelos, datos 
 Se corrigieron siete fallos confirmados en PC y en fuente móvil. La suite local pasó 218/218; py_compile pasó en los módulos principales.
 
 La auditoría incluye comprobación física del POCO F6 con Morlet Reloj 2.0.12/2037: APK instalado verificado por hash, historial conservado y una lectura remota de solo lectura hacia Matick en PC completada. Quedan 36 escenarios móviles pendientes; la lista y sus límites están en docs/AUDITORIA-200-FALLOS-2026-11-29.md.
+
+## Actualización de Matick — 2026-12-02
+
+- Vista previa web dentro de la interfaz, con contenido local en un `iframe` aislado, CSP restrictiva y navegación a HTTPS o loopback.
+- Cámara de J.A.R.V.I.S. con OpenCV/DirectShow y FFmpeg de respaldo. La captura real de cámara ya se comprobó desde el módulo; falta reiniciar la instancia abierta para cargar el worker en la ventana de escritorio.
+- Windows UI Automation continúa como lectura semántica prioritaria para el control de PC; el análisis visual/OCR queda como respaldo.
+- Pruebas de esta actualización: Python 7/7, Node 7/7 y sintaxis Python/JavaScript correcta. Límites de la comprobación y limpieza pendiente: [informe del 2 de diciembre](docs/MATICK-WEBVIEW-CAMARA-PC-2026-12-02.md).
+
+Morlet — Estudiante de Ingeniería Mecatrónica de UPIITA - IPN.

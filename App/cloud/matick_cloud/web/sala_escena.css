@@ -1,0 +1,99 @@
+/* Escena de bienvenida: Mini Clare y Mini Leon gesticulan al hablar (sala_escena.js). */
+.welcome-mark.escena-duo { display: flex; align-items: flex-end; justify-content: center; gap: clamp(28px, 8vw, 110px); }
+.welcome-leon {
+  position: relative; display: grid; place-items: end center; padding: 0 10px 10px; border: 0; background: none; cursor: pointer;
+}
+.welcome-leon::after {
+  content: ""; position: absolute; left: 50%; bottom: 4px; width: 92px; height: 14px; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(59, 130, 246, .35), transparent); border-radius: 50%;
+}
+.welcome-leon img { position: relative; z-index: 1; display: block; height: 150px; width: auto; user-select: none; }
+@media (max-height: 760px) { .welcome-leon img { height: 124px; } }
+
+/* El cuerpo es lo que se mueve; el pivote en los pies hace que se inclinen como personas. */
+.actor { position: relative; }
+.actor-cuerpo { transform-origin: 50% 100%; animation: escena-respirar 3.6s ease-in-out infinite; will-change: transform; }
+.actor-der .actor-cuerpo { animation-delay: -1.7s; }
+@keyframes escena-respirar { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.008, 1.018); } }
+
+/* Quien habla se inclina hacia su compañero y «bota» al ritmo de la voz; quien escucha voltea hacia él. */
+.actor.habla .actor-cuerpo { animation: escena-hablar-izq .42s ease-in-out infinite alternate; }
+.actor-der.habla .actor-cuerpo { animation-name: escena-hablar-der; }
+@keyframes escena-hablar-izq { from { transform: rotate(2deg) translateY(0); } to { transform: rotate(3deg) translateY(-2px) scale(1.01); } }
+@keyframes escena-hablar-der { from { transform: rotate(-2deg) translateY(0); } to { transform: rotate(-3deg) translateY(-2px) scale(1.01); } }
+.actor.escucha .actor-cuerpo { animation: escena-escuchar-izq 2.4s ease-in-out infinite; }
+.actor-der.escucha .actor-cuerpo { animation-name: escena-escuchar-der; }
+@keyframes escena-escuchar-izq { 0%, 100% { transform: rotate(2.5deg); } 45% { transform: rotate(2.5deg) translateY(1px); } 55% { transform: rotate(2.5deg) translateY(2px) scaleY(.99); } }
+@keyframes escena-escuchar-der { 0%, 100% { transform: rotate(-2.5deg); } 45% { transform: rotate(-2.5deg) translateY(1px); } 55% { transform: rotate(-2.5deg) translateY(2px) scaleY(.99); } }
+.actor.g-mirar .actor-cuerpo { animation: escena-mirar-izq 1.8s ease-in-out; }
+.actor-der.g-mirar .actor-cuerpo { animation-name: escena-mirar-der; }
+@keyframes escena-mirar-izq { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(4deg) translateX(3px); } }
+@keyframes escena-mirar-der { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(-4deg) translateX(-3px); } }
+
+/* ---- Gestos (los elige el modelo según lo que dice) ---- */
+.actor.g-saludar .actor-cuerpo { animation: escena-saludar 1.4s ease-in-out; }
+@keyframes escena-saludar { 0%, 100% { transform: none; } 15% { transform: translateY(-6px) rotate(-5deg); } 35% { transform: translateY(-3px) rotate(5deg); }
+  55% { transform: translateY(-5px) rotate(-4deg); } 75% { transform: translateY(-2px) rotate(3deg); } }
+.actor.g-asentir .actor-cuerpo { animation: escena-asentir .9s ease-in-out; }
+@keyframes escena-asentir { 0%, 100% { transform: none; } 20%, 60% { transform: translateY(4px) scaleY(.97); } 40%, 80% { transform: translateY(-1px); } }
+.actor.g-negar .actor-cuerpo { animation: escena-negar 1s ease-in-out; }
+@keyframes escena-negar { 0%, 100% { transform: none; } 15%, 55% { transform: translateX(-5px) rotate(-2deg); } 35%, 75% { transform: translateX(5px) rotate(2deg); } }
+.actor.g-pensar .actor-cuerpo { animation: escena-pensar 3s ease-in-out; }
+@keyframes escena-pensar { 0%, 100% { transform: none; } 20%, 80% { transform: rotate(-5deg) translateY(-2px); } 50% { transform: rotate(-3deg) translateY(-3px) scale(1.01); } }
+.actor.g-reir .actor-cuerpo { animation: escena-reir .22s ease-in-out 7 alternate; }
+@keyframes escena-reir { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-6px) rotate(1.5deg) scaleY(1.02); } }
+.actor.g-sorprenderse .actor-cuerpo { animation: escena-sorpresa 1.1s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes escena-sorpresa { 0% { transform: none; } 25% { transform: translateY(-16px) scale(1.07); } 55% { transform: translateY(-4px) scale(1.03); } 100% { transform: none; } }
+.actor.g-celebrar .actor-cuerpo { animation: escena-celebrar .55s ease-in-out 3; }
+@keyframes escena-celebrar { 0%, 100% { transform: none; } 40% { transform: translateY(-18px) rotate(-6deg) scale(1.05); } 70% { transform: translateY(-6px) rotate(5deg); } }
+.actor.g-explicar .actor-cuerpo { animation: escena-explicar-izq .5s ease-in-out 5 alternate; }
+.actor-der.g-explicar .actor-cuerpo { animation-name: escena-explicar-der; }
+@keyframes escena-explicar-izq { from { transform: rotate(2deg); } to { transform: rotate(4.5deg) translateX(4px) translateY(-2px); } }
+@keyframes escena-explicar-der { from { transform: rotate(-2deg); } to { transform: rotate(-4.5deg) translateX(-4px) translateY(-2px); } }
+.actor.g-senalar .actor-cuerpo { animation: escena-senalar-izq 1.6s ease-in-out; }
+.actor-der.g-senalar .actor-cuerpo { animation-name: escena-senalar-der; }
+@keyframes escena-senalar-izq { 0%, 100% { transform: none; } 25%, 75% { transform: rotate(8deg) translateX(8px); } }
+@keyframes escena-senalar-der { 0%, 100% { transform: none; } 25%, 75% { transform: rotate(-8deg) translateX(-8px); } }
+.actor.g-encoger_hombros .actor-cuerpo { animation: escena-hombros 1.2s ease-in-out; }
+@keyframes escena-hombros { 0%, 100% { transform: none; } 25%, 65% { transform: scale(1.04, .95) translateY(2px); } 45% { transform: scale(1.02, .98); } }
+.actor.g-animar .actor-cuerpo { animation: escena-animar .4s ease-in-out 6 alternate; }
+@keyframes escena-animar { from { transform: translateX(-4px) rotate(-3deg); } to { transform: translateX(4px) translateY(-6px) rotate(3deg); } }
+
+/* ---- Globo de diálogo (a un lado de cada quien) y emoji de reacción ---- */
+/* div y no span: .welcome-mark span de style.css convierte cualquier span en un cuadro de 57 px con letra de 43 px. */
+.welcome-mark .actor-globo {
+  position: absolute; z-index: 3; top: 6%; bottom: auto; width: max-content; max-width: min(240px, 26vw); max-height: 7.6em;
+  overflow: hidden; padding: 7px 11px; border-radius: 14px; box-sizing: border-box;
+  font: 500 12.5px/1.35 system-ui, "Segoe UI", sans-serif; letter-spacing: normal; text-transform: none; text-align: left;
+  white-space: normal; overflow-wrap: anywhere; color: var(--text, #161616); background: var(--surface, #fff);
+  border: 1.5px solid var(--line, #dedbd3); box-shadow: 0 8px 22px #0000001f; display: block;
+  opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+}
+.welcome-mark .actor-izq .actor-globo { right: calc(100% + 4px); left: auto; border-color: #eab308; transform: translateX(8px) scale(.96); transform-origin: right center; }
+.welcome-mark .actor-der .actor-globo { left: calc(100% + 4px); right: auto; border-color: #3b82f6; transform: translateX(-8px) scale(.96); transform-origin: left center; }
+.welcome-mark .actor-globo.ver { opacity: 1; transform: none; }
+.welcome-mark .actor-reaccion {
+  position: absolute; z-index: 4; top: -6px; left: 50%; width: auto; height: auto; margin-left: -14px;
+  font: 400 26px/1 "Segoe UI Emoji", system-ui, sans-serif; background: none; box-shadow: none; display: block;
+  opacity: 0; pointer-events: none;
+}
+.welcome-mark .actor-reaccion.ver { animation: escena-emoji 1.6s ease-out; }
+@keyframes escena-emoji { 0% { opacity: 0; transform: translateY(8px) scale(.6); } 20% { opacity: 1; transform: translateY(-4px) scale(1.15); }
+  70% { opacity: 1; transform: translateY(-14px) scale(1); } 100% { opacity: 0; transform: translateY(-24px) scale(.9); } }
+/* Pantallas angostas: lo resuelve sala_escena.js midiendo el espacio (globo a un lado o arriba con espacio reservado). */
+
+
+@media (prefers-reduced-motion: reduce) {
+  .actor-cuerpo, .actor .actor-cuerpo { animation: none !important; }
+  .actor-reaccion.ver { animation: none; opacity: 1; }
+}
+
+/* ---- Globo arriba de la cabeza cuando a un lado no cabe (lo decide sala_escena.js midiendo el espacio) ---- */
+.welcome-mark.escena-duo { transition: padding-top .25s ease; }
+.welcome-mark .actor-izq .actor-globo.arriba, .welcome-mark .actor-der .actor-globo.arriba {
+  left: 50%; right: auto; top: auto; bottom: calc(100% + 6px);
+  transform: translateX(calc(-50% + var(--desp, 0px))) translateY(6px) scale(.96); transform-origin: bottom center;
+}
+.welcome-mark .actor-izq .actor-globo.arriba.ver, .welcome-mark .actor-der .actor-globo.arriba.ver {
+  transform: translateX(calc(-50% + var(--desp, 0px)));
+}

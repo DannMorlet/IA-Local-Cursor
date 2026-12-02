@@ -94,14 +94,15 @@ function view(name, workOverride=null) {
   for(const item of document.querySelectorAll(".view"))item.classList.toggle("hidden",item.id!=="view-"+name);
   for(const item of document.querySelectorAll(".nav, .rail-button, .mode-tab")){
     const selected=item.classList.contains("mode-tab")
-      ? (state.view==="externos"?item.dataset.view==="externos":state.workMode?item.dataset.view==="workspace":item.dataset.view==="chat")
+      ? (item.dataset.view==="workspace"?(state.view==="workspace"||(state.view==="chat"&&state.workMode))
+        :item.dataset.view==="chat"?(state.view==="chat"&&!state.workMode):item.dataset.view===state.view)
       : item.dataset.view===name;
     item.classList.toggle("active",selected);
     if(item.classList.contains("mode-tab")&&item.dataset.view)item.setAttribute("aria-pressed",String(selected));
     if((item.classList.contains("nav")||item.classList.contains("rail-button"))&&item.dataset.view)
       item.setAttribute("aria-current",selected?"page":"false");
   }
-  const vistaTitulo={workspace:"Trabajo",chat:state.workMode?"Trabajo":"Chat",models:"Modelos IA",motors:"Motores",tools:"Herramientas MCP",rags:"Conocimiento RAG",graffiti:"Graffiti",settings:"Configuración",office:"Office IA",diseno3d:"Diseño 3D",externos:"Mascota / API",openjarvis:"OpenJarvis",hermes:"Hermes",gemini:"Gemini Studio",reversa:"Reversa Studio",musica:"Música Studio IA","juegos-studio":"Creador de Juegos 3D",orquestador:"Orquestador IA"}[name]||"Trabajo";
+  const vistaTitulo={workspace:"Trabajo",chat:state.workMode?"Trabajo":"Chat",webview:"Vista previa web",models:"Modelos IA",motors:"Motores",tools:"Herramientas MCP",rags:"Conocimiento RAG",graffiti:"Graffiti",settings:"Configuración",office:"Office IA",diseno3d:"Diseño 3D",externos:"Mascota / API",openjarvis:"OpenJarvis",hermes:"Hermes",gemini:"Gemini Studio",reversa:"Reversa Studio",musica:"Música Studio IA","juegos-studio":"Creador de Juegos 3D",orquestador:"Orquestador IA","video-studio":"Video Studio IA",oficina:"Oficina de agentes"}[name]||"Trabajo";
   $("view-name").textContent=vistaTitulo;
   document.title="Morlet · Matick Studio LM v2.0 · "+vistaTitulo;
   if(name==="diseno3d")actualizarDiseno3D();
@@ -392,7 +393,7 @@ const settingSections=[
   {id:"apariencia",label:"Apariencia",desc:"Tema visual, tipografía de código y densidad de pasos.",group:"",badge:"Nuevo",keys:"tema claro oscuro colores fuente codigo pasos"},
   {id:"sistema",label:"Sistema",desc:"Estado del equipo, energía y avisos cuando Matick termina.",group:"",keys:"pc activa bateria windows runtime hardware energia"},
   {id:"chat",label:"Chat",desc:"Estilo de respuestas, sugerencias y comportamiento del chat.",group:"",keys:"conversacion estilo salida sugerencias resumen prompts"},
-  {id:"voz",label:"Voz",desc:"Voces naturales, velocidad y lectura automática.",group:"",keys:"audio tts dalia piper hablar lectura"},
+  {id:"voz",label:"Voz",desc:"Voces naturales, velocidad y lectura automática.",group:"",keys:"audio tts dalia piper hablar lectura micrófono microfono mic entrada dictado notas de voz live reconocimiento"},
   {id:"mascota",label:"Mini-Clare",desc:"Tamaño, globos, barra compacta y presencia en el escritorio.",group:"",keys:"clare mascota flotante animacion"},
   {id:"navegador",label:"Navegador",desc:"Control del navegador integrado y sitios permitidos sin preguntar.",group:"",keys:"web sitios internet paginas permisos"},
   {id:"computadora",label:"Uso de la computadora",desc:"Administra cómo usan los modelos otras aplicaciones en esta computadora.",group:"",badge:"Nuevo",titleBadge:"BETA",keys:"escritorio local mouse teclado uitars showui omniparser apunta apps bloqueadas permitidas navegador"},
@@ -404,7 +405,7 @@ const settingSections=[
   {id:"agentes",label:"Agentes",desc:"Sub-Agentes en paralelo, habilidades, Hermes, OpenJarvis y MCP.",group:"Conexiones",keys:"subagentes mcp hermes openjarvis habilidades"},
   {id:"modelos",label:"Modelos",desc:"FreeLLMAPI, Embedding Gemma 2, Decisión NPU/GPU, UI-TARS, ShowUI-2B y OmniParser.",group:"Modelos y hardware",keys:"freellmapi embedding npu gpu decision karpo uitars showui omniparser"},
   {id:"motores",label:"Motores",desc:"Matick.cpp (Colibrì NVMe + CUDA-Turbo) y gestor de paquetes.",group:"Modelos y hardware",keys:"matick llama colibri nvme cuda vulkan paquetes"},
-  {id:"camara",label:"Cámaras",desc:"Cámara Web USB principal y cámara de vigilancia Steren ONVIF.",group:"Modelos y hardware",keys:"webcam steren onvif vigilancia rostro"},
+  {id:"camara",label:"Cámaras",desc:"Cámara Web USB principal y cámara de vigilancia Steren ONVIF.",group:"Modelos y hardware",keys:"webcam steren onvif vigilancia rostro micrófono microfono mic audio"},
   {id:"rendimiento",label:"Rendimiento y telemetría",desc:"Núcleos de CPU para todo Matick, telemetría local y fallos recientes.",group:"Modelos y hardware",badge:"Nuevo",keys:"cpu nucleos hilos procesador telemetria fallos errores eficiencia rendimiento procesos manguito"},
   {id:"revision",label:"Revisión de código",desc:"Explora el código de una carpeta local por lenguaje.",group:"Programación",keys:"code review navegación java javascript kotlin latex python rust swift typescript"},
   {id:"matickcode",label:"Matick Code",desc:"Panel completo de sesiones, código, navegador y Morlet Reloj.",group:"Modelos y hardware",keys:"codigo terminal flujos"},
@@ -2241,6 +2242,17 @@ async function refreshMotors(check=false){
     const data=await response.json();
     state.cudaUpdate=null;
     for(const row of data.motors||[]){
+      if(row.id==="audio.cpp-asr-model"){
+        const version=$("motor-audio-asr-model-version"),detail=$("motor-audio-asr-model");
+        const button=document.querySelector('[data-gestionar="audio.cpp-asr-model"]');
+        if(version)version.textContent=row.installed?"0.6B · Q8_0":"No instalado";
+        if(detail)detail.textContent=row.detail||"Modelo local de reconocimiento de voz.";
+        if(button){
+          button.disabled=Boolean(row.installed)||!row.installable;
+          button.textContent=row.installed?"Instalado":(row.installable?"Descargar e instalar · 1.15 GB":"Instala audio.cpp primero");
+        }
+        continue;
+      }
       const key={"llama.cpp":"llama","whisper.cpp":"whisper","audio.cpp":"audio","cuda":"cuda"}[row.id];
       if(!key)continue;
       const installed=$("motor-"+key+"-version");
@@ -4017,9 +4029,15 @@ $("chat-form").addEventListener("submit",async e=>{
     }finally{resetChatControls();}
   }
   // Validar el tamaño real de UTF-8/JSON antes de borrar el borrador o mutar el historial.
-  const useTools=!npuManual&&(state.workMode||state.reasoningMode);
-  const workRequest=!npuManual&&state.workMode;
+  const useTools=objetivoPorToggle||(!npuManual&&(state.workMode||state.reasoningMode));
+  const workRequest=objetivoPorToggle||(!npuManual&&state.workMode);
   const visionRequest=workRequest&&state.workVision;
+  const textoColaboracion=String(prompt||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const accionColaborativa=/\b(?:habl|plati|convers|dialog|discut|comuniqu|colabor|trabaj|razon|coordin)\w*\b/.test(textoColaboracion);
+  const intencionColaborativa=/\b(?:entre\s+si|entre\s+ellos|juntos|en\s+conjunto|largamente|largo|de\s+la\s+mano|para\s+(?:resolver|encontrar|buscar)|como\s+(?:dos\s+)?(?:agentes?|personas?))\b/.test(textoColaboracion);
+  const mencionaDosAgentes=/\b(?:dos|ambos|los dos)\s+agentes?\b|\b(?:matick(?:\s+studio(?:\s+lm)?)?\s+y\s+morlet|morlet\s+y\s+matick)\b/.test(textoColaboracion);
+  const niegaColaboracion=/\b(?:no|nunca|sin)\b[^.!?]{0,60}\b(?:habl|plati|convers|dialog|discut|comuniqu|colabor|trabaj|razon|coordin)\w*/.test(textoColaboracion);
+  const pideColaboracionMatick=accionColaborativa&&(intencionColaborativa||mencionaDosAgentes)&&!niegaColaboracion;
   if(state.workAttachments.some(a=>a.subiendo)){showMessage("Espera a que terminen de subir los archivos adjuntos.");return;}
   const attachedImages=state.workAttachments.filter(a=>a.id);
   const stateful=!useTools&&!geminiDirecto&&$("stateful-chat").checked;
@@ -4042,7 +4060,8 @@ $("chat-form").addEventListener("submit",async e=>{
     const conversacion=window.matickConvActual?.();   // proyecto activo + memoria de todos los chats
     if(conversacion){request.conversacion_id=conversacion.id;if(conversacion.proyecto_id!=null)request.proyecto_id=conversacion.proyecto_id;}
     request.solicitud_id=crypto.randomUUID().replaceAll("-","").toLowerCase();
-    if(npuManual)request.npu=true;
+    if(npuManual&&!objetivoPorToggle)request.npu=true;
+    if(workRequest&&pideColaboracionMatick&&!geminiDirecto&&!nubeDirecto)request.matick_colaboracion=true;
     if(geminiDirecto){
       request.gemini=true;
       request.gemini_model=state.geminiModel||"gemini-4-hydrogen";
@@ -4053,6 +4072,7 @@ $("chat-form").addEventListener("submit",async e=>{
     if(objetivoPorToggle){
       request.objetivo=true;
       request.objetivo_continuo=true;
+      request.objetivo_perfil="completo";
     }
     if(workRequest&&state.workThink)request.think_mode=true;
     if(workRequest&&agenteEnvio)request.agente_id=agenteEnvio;
@@ -4107,6 +4127,8 @@ $("chat-form").addEventListener("submit",async e=>{
       const details=[];
       if(Number.isFinite(stats.tokens_per_second))
         details.push(Number(stats.tokens_per_second).toFixed(1)+" tokens/s");
+      if(Number.isFinite(stats.primer_texto_ms) && stats.primer_texto_ms >= 0)
+        details.push("primer texto "+Number(stats.primer_texto_ms).toFixed(0)+" ms");
       if(Number.isFinite(stats.http_roundtrip_ms) && stats.http_roundtrip_ms >= 0)
         details.push(Number(stats.http_roundtrip_ms).toFixed(1)+" ms HTTP (incluye red)");
       if(Number.isFinite(stats.input_tokens)) details.push(stats.input_tokens+" tokens entrada");
@@ -4291,7 +4313,7 @@ window.addEventListener("matick:pet-option",async event=>{
   if(kind==="permiso"){
     if(!/^permitir/i.test(text))prompt="No te doy permiso; no lo hagas.";
     else{
-      try{await api("/v1/permiso",{herramienta:state.ultimoPermiso||"*",permitir:true});}
+      try{await api("/v1/permiso",{solicitud_id:state.ultimoPermisoId||"",permitir:true});}
       catch(error){showMessage("No pude dar el permiso: "+error.message);return;}
       prompt="Sí, te doy permiso solo para esto. Hazlo ahora.";
     }
@@ -4600,6 +4622,7 @@ pegarAbajo($("conversation"));
 (function(){
   const ETIQUETA={peticion:"Petición",modelo:"Modelo",razonamiento:"Razonamiento",herramienta:"Herramienta",resultado:"Resultado",respuesta:"Respuesta",aviso:"Aviso",error:"Error",voz:"Mini Clare dice",proactivo:"Mini Clare"};
   let ultimo=0,ocupado=false,reinicioToken="",ultimoOculto=0;
+  const LIVE_MD=new Set(["respuesta","resultado","razonamiento","peticion","aviso","voz"]);
   const inicioPagina=Date.now()/1000;
   const vozDicha=new Set(),proactivoVisto=new Set();
   // Mini Clare habla lo que le piden por la API (/v1/mascota/decir o /v1/mascota/pedir)
@@ -4608,7 +4631,8 @@ pegarAbajo($("conversation"));
     for(const e of ev.detail||[]){
       if(e.tipo==="voz"&&!vozDicha.has(e.id)&&e.t>=inicioPagina-3){
         vozDicha.add(e.id);
-        window.dispatchEvent(new CustomEvent("matick:desktop-pet-command",{detail:{command:"hablar-texto",text:e.texto}}));
+        const md=e.meta||{};   // dúo Mini Clare + Matick: cada turno trae quién habla y con qué voz
+        window.dispatchEvent(new CustomEvent("matick:desktop-pet-command",{detail:{command:"hablar-texto",text:e.texto,duo:md.duo===true,quien:md.quien||"",voz:md.voz||"",gesto:md.gesto||""}}));
       }else if(e.tipo==="proactivo"&&!proactivoVisto.has(e.id)&&e.t>=inicioPagina-3){
         proactivoVisto.add(e.id);
         const ops=Array.isArray(e.meta?.opciones)?e.meta.opciones:null;
@@ -4647,7 +4671,7 @@ pegarAbajo($("conversation"));
       if(!fila){
         fila=document.createElement("div");fila.className="live-item t-"+e.tipo;fila.dataset.id=e.id;
         const meta=document.createElement("div");meta.className="live-meta";
-        const tag=document.createElement("span");tag.className="live-tag";tag.textContent=ETIQUETA[e.tipo]||"Actividad";
+        const tag=document.createElement("span");tag.className="live-tag";tag.textContent=e.tipo==="voz"&&e.meta?.quien?e.meta.quien+" dice":ETIQUETA[e.tipo]||"Actividad";
         const h=document.createElement("time");h.textContent=hora(e.t);
         const tk=document.createElement("span");tk.className="live-tps";
         meta.append(tag,h);
@@ -4657,7 +4681,12 @@ pegarAbajo($("conversation"));
         fila.append(meta,cuerpo);feed.append(fila);pegarAbajo(cuerpo);
       }
       const cuerpo=fila.querySelector(".live-body");
-      if(cuerpo.textContent!==e.texto){cuerpo.textContent=e.texto;bajarSiSigue(cuerpo);}
+      if(fila._src!==e.texto){   // Markdown real (negritas, listas, código) en lo que escribe el modelo; terminal y herramientas, texto plano
+        fila._src=e.texto;
+        if(LIVE_MD.has(e.tipo)){cuerpo.classList.add("md","live-md");cuerpo.innerHTML=markdownAHtml(String(e.texto||""));}
+        else cuerpo.textContent=e.texto;
+        bajarSiSigue(cuerpo);
+      }
       const tk=fila.querySelector(".live-tps");tk.textContent=textoMeta(e.meta);
       tk.classList.toggle("fin",!!(e.meta&&e.meta.fin));
       fila.classList.toggle("en-curso",!!(e.meta&&!e.meta.fin));
@@ -5637,7 +5666,7 @@ function cerrarOtrosMenusCompositor(excepto) {
   }
   function actualizarFuentesIdeas(){
     const select=$("ideas-source");if(!select)return;
-    const actual=select.value,fuentes=[...new Set(ideasEntradas.map(i=>i.fuente).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    const actual=select.value,fuentes=[...new Set(ideasEntradas.flatMap(i=>Array.isArray(i.fuentes)?i.fuentes:[i.fuente]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
     select.replaceChildren(new Option("Todas las fuentes","todas"));
     for(const fuente of fuentes)select.add(new Option(fuente,fuente));
     if(fuentes.includes(actual))select.value=actual;
@@ -5673,12 +5702,16 @@ function cerrarOtrosMenusCompositor(excepto) {
     return salida.slice(0,40);
   }
   function renderizarIdeas(){
-    const list=$("ideas-list"),count=$("ideas-count");if(!list)return;limpiarBlobs();list.replaceChildren();
+    const list=$("ideas-list"),count=$("ideas-count");if(!list)return;
+    const panel=list.closest(".ideas-panel"),scrollAntes=panel?.scrollTop||0;
+    const tarjetaAncla=panel?[...list.querySelectorAll(".ideas-card")].find(card=>card.getBoundingClientRect().bottom>panel.getBoundingClientRect().top):null;
+    const anclaUrl=tarjetaAncla?.dataset.ideasUrl||"",anclaOffset=tarjetaAncla&&panel?tarjetaAncla.getBoundingClientRect().top-panel.getBoundingClientRect().top:0;
+    limpiarBlobs();list.replaceChildren();
     const q=($("ideas-search")?.value||"").trim().toLocaleLowerCase(),fuente=$("ideas-source")?.value||"todas",scope=$("ideas-scope")?.value||"todas",orden=$("ideas-sort")?.value||"relevancia";
     const guardadas=new Set(listaIdeas(IDEAS_GUARDADAS)),leidas=new Set(listaIdeas(IDEAS_LEIDAS)),ocultas=new Set(listaIdeas(IDEAS_OCULTAS)),prefs=preferenciasIdeas();
     let entries=ideasEntradas.filter(item=>{
-      const url=typeof item.url==="string"?item.url:"",texto=(item.titulo+" "+item.extracto+" "+item.fuente+" "+categoriasIdea(item).join(" ")).toLocaleLowerCase();
-      if(q&&!texto.includes(q))return false;if(fuente!=="todas"&&item.fuente!==fuente)return false;
+      const url=typeof item.url==="string"?item.url:"",fuentes=Array.isArray(item.fuentes)?item.fuentes:[item.fuente],texto=(item.titulo+" "+item.extracto+" "+fuentes.join(" ")+" "+categoriasIdea(item).join(" ")).toLocaleLowerCase();
+      if(q&&!texto.includes(q))return false;if(fuente!=="todas"&&!fuentes.includes(fuente))return false;
       if(scope==="guardadas"&&!guardadas.has(url))return false;if(scope==="no-leidas"&&leidas.has(url))return false;
       if(scope==="proyectos"&&!coincidenciasProyecto(item).length)return false;if(scope!=="ocultas"&&ocultas.has(url))return false;
       if(scope==="ocultas"&&!ocultas.has(url))return false;return true;
@@ -5688,8 +5721,8 @@ function cerrarOtrosMenusCompositor(excepto) {
     if(!entries.length){const empty=document.createElement("p");empty.className="ideas-empty";empty.textContent=ideasEntradas.length?"No hay ideas que coincidan con estos filtros.":"No hay novedades disponibles; puedes volver a intentarlo.";list.append(empty);return;}
     for(const item of entries){
       let url;try{url=new URL(item.url);if(url.protocol!=="https:"||!url.hostname)continue;}catch{continue;}
-      const leida=leidas.has(url.href),guardada=guardadas.has(url.href),oculta=ocultas.has(url.href),card=document.createElement("article");card.className="ideas-card"+(leida?" leida":"");
-      const meta=document.createElement("small");meta.className="ideas-card-meta";const ts=fechaIdea(item);meta.textContent=(item.icono||"🌐")+" "+(item.fuente||"Fuente")+(ts?" · "+new Date(ts).toLocaleDateString():"")+(leida?" · Leída":"")+(guardada?" · Guardada":"");
+      const leida=leidas.has(url.href),guardada=guardadas.has(url.href),oculta=ocultas.has(url.href),card=document.createElement("article");card.className="ideas-card"+(leida?" leida":"");card.dataset.ideasUrl=url.href;
+      const meta=document.createElement("small");meta.className="ideas-card-meta";const ts=fechaIdea(item),fuentes=Array.isArray(item.fuentes)&&item.fuentes.length?item.fuentes:[item.fuente||"Fuente"];meta.textContent=(item.icono||"🌐")+" "+fuentes.join(" · ")+(ts?" · "+new Date(ts).toLocaleDateString():"")+(leida?" · Leída":"")+(guardada?" · Guardada":"");
       const title=document.createElement("a");title.className="ideas-card-title";title.textContent=item.titulo||"Publicación sin título";title.href=url.href;title.target="_blank";title.rel="noopener noreferrer";title.addEventListener("click",()=>{if(!leidas.has(url.href)){leidas.add(url.href);guardarListaIdeas(IDEAS_LEIDAS,[...leidas]);}});
       const tags=document.createElement("div");tags.className="ideas-card-tags";for(const categoria of categoriasIdea(item)){const tag=document.createElement("span");tag.textContent=categoria;tags.append(tag);}for(const palabra of coincidenciasProyecto(item).slice(0,3)){const tag=document.createElement("span");tag.className="coincide";tag.textContent="Para: "+palabra;tags.append(tag);}
       const b64s=Array.isArray(item.imagenes_b64)?item.imagenes_b64.filter(x=>typeof x==="string"&&x.startsWith("data:image/")).slice(0,2):[];
@@ -5708,6 +5741,11 @@ function cerrarOtrosMenusCompositor(excepto) {
       actions.append(accion("👎 Menos",()=>{const p=preferenciasIdeas();p[item.fuente]=Math.max(-20,Math.min(20,(p[item.fuente]||0)-1));localStorage.setItem("matick-ideas-fuentes",JSON.stringify(p));renderizarIdeas();}));
       actions.append(accion(oculta?"Mostrar":"Ocultar",()=>{const next=new Set(listaIdeas(IDEAS_OCULTAS));oculta?next.delete(url.href):next.add(url.href);guardarListaIdeas(IDEAS_OCULTAS,[...next]);renderizarIdeas();}));
       card.append(meta,title,tags);if(media)card.append(media);card.append(summary,actions);list.append(card);
+    }
+    if(panel){
+      const anclaNueva=anclaUrl&&[...list.querySelectorAll(".ideas-card")].find(card=>card.dataset.ideasUrl===anclaUrl);
+      if(anclaNueva)panel.scrollTop+=anclaNueva.getBoundingClientRect().top-panel.getBoundingClientRect().top-anclaOffset;
+      else panel.scrollTop=scrollAntes;
     }
   }
   async function cargarIdeas(force=false){
@@ -6396,7 +6434,7 @@ window.matickApp={get state(){return state;},get busy(){return chatEnCurso;},vie
       '<div class="obj-acciones"><button type="button" class="ghost obj-ver-chat" hidden>Abrir sesión</button><button type="button" class="ghost obj-panel">Panel</button><a class="ghost obj-abrir" hidden>Ver PDF</a><button type="button" class="ghost obj-detener">Detener</button><button type="button" class="primary obj-reanudar">Reanudar</button><button type="button" class="ghost obj-quitar">Quitar</button></div>';
     return d;};
   const home=crear("objetivo-home"),chat=crear("objetivo-chat"),ext=crear("objetivo-externos");
-  const sub=document.querySelector(".home-subtitle");if(sub)sub.after(home);
+  const homeForm=document.getElementById("home-form");if(homeForm)homeForm.before(home);
   const conv=document.getElementById("conversation");if(conv)conv.after(chat);
   const extLista=document.getElementById("ext-lista");if(extLista)extLista.before(ext);
   const tarjetas=[home,chat,ext];
@@ -6457,25 +6495,36 @@ window.matickApp={get state(){return state;},get busy(){return chatEnCurso;},vie
     const convActual=window.matickConvSeleccionada?.();
     const mismaSesion=Boolean(o?.conversacion_id&&convActual?.id===o.conversacion_id);
     for(const d of tarjetas){
-      if(!o||o.estado==="ninguno"||!o.objetivo||!mismaSesion){d.hidden=true;continue;}
+      if(!o||o.estado==="ninguno"||!o.objetivo||(!mismaSesion&&!(d===home&&o.activo))){d.hidden=true;continue;}
       d.hidden=false;d.dataset.estado=o.estado;
       const icoEl=d.querySelector(".obj-icono");if(icoEl)icoEl.textContent=iconos[o.estado]||"○";
       const canalTxt=canalNombres[o.canal]||o.canal||"Trabajo";
       const motorTxt=motorNombres[o.motor_activo||o.motor]||o.motor_activo||"Auto";
-      d.querySelector(".obj-etiqueta").textContent="Objetivo · "+canalTxt+" · "+motorTxt+(o.duracion?" · "+o.duracion:"");
+      d.querySelector(".obj-etiqueta").textContent="◉ Objetivo · "+(nombres[o.estado]||o.estado);
       const titObj=o.titulo||limpiarTituloObjetivo(o.objetivo);
       d.querySelector(".obj-meta").textContent=titObj;d.querySelector(".obj-meta").title=o.objetivo;
       const progreso=o.progreso||{},porPaginas=Number(progreso.total)>0;
-      d.querySelector(".obj-estado").textContent=(nombres[o.estado]||o.estado)+(porPaginas?" · pág. "+(progreso.actual||0)+"/"+progreso.total:" · c"+(o.ciclo||0))+(o.trabajando_ahora?" · en curso":"");
+      d.querySelector(".obj-estado").textContent=(o.duracion||"0 s")+(porPaginas?" · "+(progreso.actual||0)+"/"+progreso.total:"");
       const pct=o.estado==="cumplido"?100:porPaginas?Math.min(99,Math.round(100*(progreso.actual||0)/progreso.total)):Math.min(95,Math.max(8,(o.ciclo||0)*7%92));
       d.querySelector(".obj-barra span").style.width=pct+"%";
       const txt=o.nota||(porPaginas?((progreso.etapa||"")+" · "+(progreso.titulo||"")):(o.ultimo||"Preparando el primer ciclo."));
       d.querySelector(".obj-ultimo").textContent=txt+(o.compactaciones?" · RAG "+o.compactaciones+"×":"");
+      d.title=txt;
       const verChat=d.querySelector(".obj-ver-chat");
       verChat.hidden=!o.conversacion_id;
       const abrir=d.querySelector(".obj-abrir");abrir.hidden=!(o.archivo&&o.estado==="cumplido");abrir.href=abrir.hidden?"#":"/app/pdf/ver/"+encodeURIComponent(o.archivo||"");
-      d.querySelector(".obj-detener").hidden=!(o.estado==="trabajando"||o.estado==="esperando-modelo");
+      const enCurso=o.estado==="trabajando"||o.estado==="esperando-modelo";
+      d.querySelector(".obj-detener").hidden=!enCurso;
+      d.querySelector(".obj-detener").textContent="■";
+      d.querySelector(".obj-detener").title="Detener objetivo";
+      d.querySelector(".obj-detener").setAttribute("aria-label","Detener objetivo");
       d.querySelector(".obj-reanudar").hidden=!(o.estado==="pausado"||o.estado==="detenido");
+      d.querySelector(".obj-reanudar").textContent="↻";
+      d.querySelector(".obj-reanudar").title="Reanudar objetivo";
+      d.querySelector(".obj-reanudar").setAttribute("aria-label","Reanudar objetivo");
+      d.querySelector(".obj-panel").textContent="⤢";
+      d.querySelector(".obj-panel").title="Abrir detalles del objetivo";
+      d.querySelector(".obj-panel").setAttribute("aria-label","Abrir detalles del objetivo");
       d.querySelector(".obj-quitar").hidden=(o.estado==="trabajando"||o.estado==="esperando-modelo");
     }
     const inyWrap=document.getElementById("objetivos-inyectar-wrap");
@@ -6544,7 +6593,7 @@ window.matickApp={get state(){return state;},get busy(){return chatEnCurso;},vie
   const perfilesObjetivo=["corto","equilibrado","completo"];
   const nombresPerfilObjetivo=["Corto","Equilibrado","Completo"];
   function actualizarPerfilObjetivo(){
-    const idx=Math.max(0,Math.min(2,Number(perfilRange?.value||1)));
+    const idx=Math.max(0,Math.min(2,Number(perfilRange?.value||2)));
     if(perfilOutput)perfilOutput.value=nombresPerfilObjetivo[idx];
     if(continuoInput){
       if(idx===2)continuoInput.checked=true;
@@ -6558,7 +6607,7 @@ window.matickApp={get state(){return state;},get busy(){return chatEnCurso;},vie
   try{
     const guardado=localStorage.getItem("matick-objetivo-perfil");
     const idx=perfilesObjetivo.indexOf(guardado);
-    if(perfilRange&&idx>=0)perfilRange.value=String(idx);
+    if(perfilRange)perfilRange.value=String(idx>=0?idx:2);
   }catch{}
   perfilRange?.addEventListener("input",actualizarPerfilObjetivo);
   actualizarPerfilObjetivo();
@@ -6597,7 +6646,7 @@ window.matickApp={get state(){return state;},get busy(){return chatEnCurso;},vie
     const titulo=document.getElementById("objetivo-titulo")?.value?.trim();
     if(!titulo)return;
     const motor=document.getElementById("objetivo-motor")?.value||"auto";
-    const perfilIdx=Math.max(0,Math.min(2,Number(perfilRange?.value||1)));
+    const perfilIdx=Math.max(0,Math.min(2,Number(perfilRange?.value||2)));
     const perfilObjetivo=perfilesObjetivo[perfilIdx];
     const cantidad=Number(document.getElementById("objetivo-tal-cantidad")?.value||103);
     const continuo=perfilObjetivo==="completo"||continuoInput?.checked!==false;
@@ -6750,6 +6799,7 @@ window.matickApp={get state(){return state;},get busy(){return chatEnCurso;},vie
 /* ===== Tarjeta de permiso dentro del chat (real: POST /v1/permiso y vuelve a intentarlo) ===== */
 function mostrarPermiso(response){
   state.ultimoPermiso=response.permiso_herramienta||"*";
+  state.ultimoPermisoId=response.permiso_id||"";
   const conv=$("conversation");if(!conv)return;
   const card=document.createElement("div");card.className="permiso-card";
   const nombre=String(response.permiso||response.permiso_herramienta||"una acción");
@@ -6757,15 +6807,15 @@ function mostrarPermiso(response){
     '<p></p><small></small><div class="permiso-botones"><button type="button" class="primary permiso-si">✓ Permitir esta vez</button>'+
     '<button type="button" class="ghost permiso-no">✕ No permitir</button></div></div>';
   card.querySelector("p").textContent="Quiere "+nombre.toLowerCase()+" ("+String(response.permiso_herramienta||"").replace(/_/g," ")+").";
-  card.querySelector("small").textContent="Motivo: "+String(response.permiso_motivo||"")+". El permiso dura 5 minutos y solo para esa herramienta.";
+  card.querySelector("small").textContent="Motivo: "+String(response.permiso_motivo||"")+". Autoriza una sola llamada con estos mismos datos y vence en 2 minutos.";
   const cerrar=t=>{card.classList.add("resuelto");card.querySelector(".permiso-botones").innerHTML='<span class="permiso-hecho"></span>';card.querySelector(".permiso-hecho").textContent=t;};
   card.querySelector(".permiso-si").addEventListener("click",async()=>{
-    try{await api("/v1/permiso",{herramienta:state.ultimoPermiso,permitir:true});}catch(e){showMessage("No pude dar el permiso: "+e.message);return;}
+    try{await api("/v1/permiso",{solicitud_id:state.ultimoPermisoId||"",permitir:true});}catch(e){showMessage("No pude dar el permiso: "+e.message);return;}
     cerrar("Permitido ✓ — lo intento de nuevo");
     $("prompt").value="Sí, te doy permiso solo para esto. Hazlo ahora.";$("chat-form").requestSubmit();
   });
   card.querySelector(".permiso-no").addEventListener("click",async()=>{
-    try{await api("/v1/permiso",{herramienta:state.ultimoPermiso,permitir:false});}catch{}
+    try{await api("/v1/permiso",{solicitud_id:state.ultimoPermisoId||"",permitir:false});}catch{}
     cerrar("No permitido — no se hizo");
   });
   conv.append(card);card.scrollIntoView({block:"nearest",behavior:"smooth"});
@@ -6925,6 +6975,7 @@ function parametrosImpulso(modelo, actual){
     niveles.map((_,i)=>'<span class="esf-punto" style="left:calc(18px + '+(i/(niveles.length-1))+' * (100% - 36px))"></span>').join('')+'<div class="esf-perilla"></div></div>'+
     '<div class="esf-etiquetas"><span>Instantánea</span><span>Toda</span></div>'+
     '<div class="esf-modelo"></div>'+
+    '<div class="esf-costo">En local no hay cobro por mensaje; un modelo mayor puede usar más RAM/VRAM y tardar más. El tamaño del archivo es orientativo, no una estimación exacta de memoria o tiempo.</div>'+
     '<details class="esf-elegir"><summary>Elegir modelo de cada nivel</summary><div class="esf-selects"></div></details>'+
     '<button type="button" class="esf-auto"></button>';
   document.body.append(pop);
@@ -6948,7 +6999,8 @@ function parametrosImpulso(modelo, actual){
     const pct=i*100/(niveles.length-1);
     perilla.style.left=`calc(${pct/100} * (100% - 32px) + 3px)`;relleno.style.width=auto?"0":`calc(${pct/100} * (100% - 32px) + 28px)`;
     pista.setAttribute("aria-valuenow",String(i));pista.setAttribute("aria-valuetext",nombres[nivel]);
-    const m=est?.nombres?.[nivel];
+    const modeloNivel=est?.disponibles?.find(d=>d.key===est?.modelos?.[nivel]);
+    const m=est?.nombres?.[nivel]+(modeloNivel?.gb?" · "+modeloNivel.gb+" GB":"");
     pop.querySelector(".esf-modelo").textContent=manual?("✋ Usando el modelo que elegiste: "+manual+(est.cargado===est.manual?" · cargado ✓":" · se carga al enviar")+". Toca un nivel para volver al Esfuerzo.")
       :auto?"El enrutador elige el modelo según la tarea."
       :(m?("Modelo: "+m+(nivel==="instantanea"&&!/embedding/i.test(m)?" + Embedding Gemma 2":"")+(est.cargado===est.modelos?.[nivel]?" · cargado ✓":" · se carga al enviar")):"Sin modelo para este nivel: elige uno abajo.");
@@ -7866,7 +7918,7 @@ function parametrosImpulso(modelo, actual){
       const caja=nodo("section","api-request"),cab=nodo("div","api-request-head");
       cab.append(nodo("strong","",grupo.origen),nodo("span","api-request-id",grupo.id==="anteriores"?"Actividad sin identificador":"Solicitud · "+grupo.id));caja.append(cab);
       const plan=[...grupo.eventos].reverse().find(e=>Array.isArray(e.meta?.pasos)&&e.meta.pasos.length);
-      if(plan){const pasos=plan.meta.pasos, hechos=pasos.filter(x=>x.estado==="hecho").length, porcentaje=Math.round(100*hechos/pasos.length);const barra=nodo("div","api-progress");barra.append(nodo("span","",`Plan: ${hechos} de ${pasos.length} pasos · ${porcentaje}%`));const medidor=document.createElement("progress");medidor.max=100;medidor.value=porcentaje;medidor.setAttribute("aria-label","Avance de los pasos del plan");barra.append(medidor);caja.append(barra);}
+      if(plan){const pasos=plan.meta.pasos, hechos=pasos.filter(x=>x.estado==="hecho").length, bloqueados=pasos.filter(x=>x.estado==="bloqueado").length, porcentaje=Math.round(100*hechos/pasos.length);const barra=nodo("div","api-progress");barra.append(nodo("span","",`Plan: ${hechos} de ${pasos.length} pasos · ${porcentaje}%${bloqueados?` · ${bloqueados} bloqueado${bloqueados===1?"":"s"}`:""}`));const medidor=document.createElement("progress");medidor.max=100;medidor.value=porcentaje;medidor.setAttribute("aria-label","Avance de los pasos del plan");barra.append(medidor);caja.append(barra);}
       for(const e of grupo.eventos){
         const [categoria,etiqueta]=tipos[e.tipo]||["resultado",e.tipo||"Actividad"],fila=nodo("article","api-event api-"+categoria),enc=nodo("div","api-event-head"),meta=e.meta||{};
         enc.append(nodo("span","api-tag",etiqueta),nodo("time","",new Date(e.t*1000).toLocaleTimeString("es-MX")));
@@ -7894,7 +7946,7 @@ function parametrosImpulso(modelo, actual){
   filtro.addEventListener("change",pintar);
 }
 
-/* ===== Conectores (GitHub, Spotify, Google Drive, YouTube) en el Panel de Matick =====
+/* ===== Conectores (GitHub, Spotify, Outlook, Meta, Google Drive, YouTube) en el Panel de Matick =====
    Sección que se expande y se contrae como en Claude. Cada conector se abre para ver su estado real, conectarlo
    con tu propia cuenta (OAuth en tu navegador; GitHub con código), probarlo, apagarlo o desconectarlo.
    Estado real en GET/POST /v1/conectores; los secretos nunca llegan a la interfaz. */
@@ -7903,7 +7955,9 @@ function parametrosImpulso(modelo, actual){
     github:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.550-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.750 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>',
     spotify:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1DB954"/><path d="M7 9.3c3.6-1 7.4-.7 10.3.9M7.6 12.4c3-.8 6-.5 8.4.8M8.2 15.3c2.4-.6 4.6-.4 6.5.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>',
     drive:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#0F9D58" d="M8.3 3h7.4l6.3 11h-7.4z"/><path fill="#4285F4" d="M2 14l3.7 6.5h12.6L22 14H8.3z"/><path fill="#F4B400" d="M8.3 3L2 14l3.7 6.5L12 9.5z"/></svg>',
-    youtube:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#FF0000"/><path d="M10 9v6l5.2-3z" fill="#fff"/></svg>'};
+    youtube:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#FF0000"/><path d="M10 9v6l5.2-3z" fill="#fff"/></svg>',
+    outlook:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3" fill="#0877D1"/><path d="m3 7 9 6 9-6" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M6 10.2V17" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    meta:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 14.7c1.1-5.1 3.3-8.1 5.8-8.1 3.4 0 6.5 10.8 9.6 10.8 1.8 0 2.7-2.2 2.7-4.9 0-3.5-1.5-6-3.4-6-3.5 0-6.4 11.1-10 11.1-2.1 0-3.7-2.4-3.7-5.8" fill="none" stroke="#0866FF" stroke-width="2.1" stroke-linecap="round"/></svg>'};
   const CAMPOS={client_id:"Client ID",client_secret:"Secreto del cliente"};
   const sec=document.createElement("section");sec.className="conectores";sec.id="conectores";sec.setAttribute("aria-label","Conectores");
   let abierta=true,detalle=null,estado=null,ocupado=false;
