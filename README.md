@@ -23,7 +23,7 @@ La auditoría incluye comprobación física del POCO F6 con Morlet Reloj 2.0.12/
 
 ## Actualización de Matick — 2026-12-02
 
-- Vista previa web dentro de la interfaz, con contenido local en un `iframe` aislado, CSP restrictiva y navegación a HTTPS o loopback.
+- Vista previa web dentro de la interfaz, con contenido local en un `iframe` aislado, CSP restrictiva y navegación a HTTPS o loopback. La ventana de escritorio activa expone «Vista web» y «Vista previa web» en su árbol accesible.
 - Cámara de J.A.R.V.I.S. con OpenCV/DirectShow y FFmpeg de respaldo. La captura real de cámara ya se comprobó desde el módulo; falta reiniciar la instancia abierta para cargar el worker en la ventana de escritorio.
 - Windows UI Automation continúa como lectura semántica prioritaria para el control de PC; el análisis visual/OCR queda como respaldo.
 - Pruebas de esta actualización: Python 7/7, Node 7/7 y sintaxis Python/JavaScript correcta. Límites de la comprobación y limpieza pendiente: [informe del 2 de diciembre](docs/MATICK-WEBVIEW-CAMARA-PC-2026-12-02.md).

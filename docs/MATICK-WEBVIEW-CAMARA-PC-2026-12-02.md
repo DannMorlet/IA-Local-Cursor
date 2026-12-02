@@ -10,6 +10,8 @@ La interfaz incluye una pestaña «Vista web» con barra de dirección, controle
 
 La navegación acepta sitios HTTPS y direcciones HTTP de loopback. Bloquea protocolos inseguros y HTTP remoto. Las vistas previas HTML locales usan un `iframe` aislado con CSP que bloquea conexiones de red y acceso al origen de Matick; cada archivo local tiene un límite de 2 MB.
 
+Comprobación en la ventana de escritorio viva: Windows UI Automation encontró los botones «Vista previa web» y «Vista web». La lectura no cambió la conversación abierta.
+
 ### Cámara de J.A.R.V.I.S.
 
 La cámara `Web Camera` aparece en Windows y el permiso de Matick está encendido. El FFmpeg incluido detectaba el dispositivo, pero no recibía cuadros. Se agregó un worker que usa OpenCV del entorno local ya instalado en Matick y mantiene FFmpeg como respaldo. Conserva el índice original de la cámara seleccionada, redimensiona el JPEG y no guarda cuadros en disco.
@@ -38,6 +40,7 @@ El caché general de `uv` y el registro local de inferencia se conservaron porqu
 - Interfaz: 3 pruebas Python para burbuja de Mini Clare, permisos de cámara y carga de la pestaña WebView.
 - Vista previa: 7 pruebas Node para URL segura, CSP, límites de origen y aislamiento del `iframe`.
 - Sintaxis Python y JavaScript: correcta.
+- UI Automation en la app abierta encontró las etiquetas de la pestaña WebView.
 - Cámara física: cuadro fijo y flujo continuo comprobados desde el módulo local; falta reiniciar la app y confirmar el resultado visual en su ventana.
 
 ## Referencias revisadas
