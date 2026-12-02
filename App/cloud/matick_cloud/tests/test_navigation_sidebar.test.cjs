@@ -5,8 +5,10 @@ const path = require('node:path');
 
 const htmlPath = process.env.MATICK_INDEX_HTML || path.join(__dirname, '../web/index.html');
 const webAssetDir = process.env.MATICK_WEB_ASSET_DIR || path.dirname(htmlPath);
+const serverPath = process.env.MATICK_SERVER_PY || path.join(__dirname, '../server.py');
 const html = fs.readFileSync(htmlPath, 'utf8');
 const navCss = fs.readFileSync(path.join(path.dirname(htmlPath), 'navegacion-principal.css'), 'utf8');
+const server = fs.readFileSync(serverPath, 'utf8');
 const capture = (pattern, message) => {
   const found = html.match(pattern);
   assert.ok(found, message);
@@ -53,4 +55,9 @@ test('publica el CSS de navegación en la carpeta que sirve la app', () => {
   const servedCssPath = path.join(webAssetDir, 'navegacion-principal.css');
   assert.ok(fs.existsSync(servedCssPath), `falta el CSS servido por Matick: ${servedCssPath}`);
   assert.match(fs.readFileSync(servedCssPath, 'utf8'), /\.nav-nube\s*\{\s*display:\s*flex\s*!important;/);
+});
+
+test('incluye el CSS nuevo en la lista de recursos que entrega el servidor local', () => {
+  const assetRoute = server.match(/["']\/app\/navegacion-principal\.css["']\s*:\s*\(\s*["']navegacion-principal\.css["']\s*,\s*["']text\/css; charset=utf-8["']\s*\)/);
+  assert.ok(assetRoute, 'el servidor local debe publicar navegacion-principal.css');
 });
