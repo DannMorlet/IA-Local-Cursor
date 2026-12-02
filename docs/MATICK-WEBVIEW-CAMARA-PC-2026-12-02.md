@@ -14,15 +14,17 @@ La vista ahora también incluye el buscador de Nube IA. Matick consulta su API d
 
 Comprobación en la ventana de escritorio viva: Windows UI Automation encontró los botones «Vista previa web» y «Vista web». La lectura no cambió la conversación abierta.
 
+Comprobación del servicio local: `GET /v1/web/nube/buscar` devolvió tres fuentes para una consulta pública de prueba. Esto valida la ruta de búsqueda de Nube IA desde el servidor de Matick; aún no equivale a una comprobación visual de los resultados dentro de la pestaña integrada.
+
 ### Cámara de J.A.R.V.I.S.
 
 La cámara `Web Camera` aparece en Windows y el permiso de Matick está encendido. El FFmpeg incluido detectaba el dispositivo, pero no recibía cuadros. Se agregó un worker que usa OpenCV del entorno local ya instalado en Matick y mantiene FFmpeg como respaldo. Conserva el índice original de la cámara seleccionada, redimensiona el JPEG y no guarda cuadros en disco.
 
-En esta revisión, la cámara física «Web Camera» se detectó y el módulo real obtuvo un JPEG válido de 8,787 bytes. La captura no se guardó en disco y el flujo se detuvo al terminar. Esto confirma que el backend del proyecto puede leer la cámara, pero aún falta confirmar la imagen dentro de J.A.R.V.I.S. en la ventana de escritorio y el permiso del navegador integrado.
+En la revisión en vivo, `/v1/camara` informó permiso activo, cámara física «Web Camera» detectada y flujo activo. Una lectura acotada de `/app/camara/vivo?tipo=webcam` respondió HTTP 200 como MJPEG e incluyó un cuadro JPEG válido de 8,787 bytes. El cuadro permaneció en memoria durante la comprobación y no se escribió a disco. Falta confirmar visualmente que el elemento `#ar-video` lo presente dentro de la ventana J.A.R.V.I.S.; el backend y el flujo sí respondieron.
 
 ### Control de la PC
 
-Matick ya cuenta con lectura semántica de ventanas y controles mediante Windows UI Automation, y respaldo visual/OCR para superficies que no exponen controles accesibles. Las acciones deben verificarse leyendo de nuevo el estado de la interfaz. El reconocimiento visual con UI-TARS, ShowUI y OmniParser queda bajo demanda; no hace falta mantenerlos cargados cuando no se usan.
+Matick ya cuenta con lectura semántica de ventanas y controles mediante Windows UI Automation, y respaldo visual/OCR para superficies que no exponen controles accesibles. Las acciones deben verificarse leyendo de nuevo el estado de la interfaz. El reconocimiento visual con UI-TARS, ShowUI y OmniParser queda bajo demanda; no hace falta mantenerlos cargados cuando no se usan. En el servicio vivo, `GET /v1/escritorio` informó `activo=true` y `aislado=false`. Esta revisión no hizo clics ni escribió en otras aplicaciones, así que confirma el estado de configuración, no una acción de escritorio de extremo a extremo.
 
 La revisión de [Agent S](https://github.com/simular-ai/agent-s), [Windows-Use](https://github.com/Jeomon/Windows-Use) y [LM Studio Bionic](https://lmstudio.ai/blog/introducing-lm-studio-bionic) sirvió para contrastar el ciclo de percepción–acción–verificación, el uso de controles semánticos y la vista previa aislada. Se documentan patrones; no se copió código de esos proyectos ni se añadió otro motor grande.
 
@@ -39,10 +41,11 @@ El caché general de `uv` y el registro local de inferencia se conservaron porqu
 ## Pruebas
 
 - Se siguió TDD para la búsqueda: las pruebas nuevas fallaron antes de implementar las rutas y la interfaz, y pasaron después.
-- En el checkout de la rama preparada: **15 pruebas Python y 4 pruebas Node pasaron**. Cubren la integración con Nube IA, el fallback local, el WebView, rutas de J.A.R.V.I.S., cámara y geometría GLB.
-- La API pública de Nube IA respondió a una consulta de comprobación con tres resultados.
-- La cámara física «Web Camera» produjo un JPEG válido de 8,787 bytes desde el módulo local; el flujo se detuvo al terminar.
-- La interfaz de escritorio no quedó abierta para una prueba visual final. Falta validar el buscador dentro de la ventana y el video MJPEG dentro de J.A.R.V.I.S.; las pruebas automatizadas no sustituyen esas comprobaciones.
+- En el checkout de la rama preparada: **15 pruebas Python y 4 pruebas Node** pasaron para WebView, Nube IA, cámara, rutas de J.A.R.V.I.S. y geometría GLB. La mejora reciente del espacio de Chat y el plegado de Mini Clare/Mini Leon pasó **10/10 pruebas Node**; `node --check`, `python -m py_compile` y `git diff --check` también pasaron.
+- La ventana local de Matick cargó Chat/Trabajo, ambas tarjetas de Mini Clare/Leon y el panel lateral. El HTML servido incluye el módulo de plegado y el CSS; la prueba de comportamiento cubre minimizar, desplegar y plegar automáticamente al comenzar Trabajo. Aún falta una comprobación visual manual de esos botones dentro de la ventana.
+- La consulta de prueba a la búsqueda integrada devolvió tres fuentes desde el servicio local. Falta comprobar visualmente la interacción de «Ver aquí» dentro de la pestaña WebView.
+- La ruta local de video de J.A.R.V.I.S. devolvió MJPEG con un cuadro JPEG válido (8,787 bytes), sin guardar la imagen. Falta la confirmación visual final en el HUD.
+- Escritorio Local aparece activo y no aislado, pero no se ejecutó una acción real sobre una aplicación. El flujo de UI Automation/OCR requiere una comprobación independiente y acotada antes de darlo por validado.
 
 ## Referencias revisadas
 

@@ -1529,4 +1529,7 @@ Integración en App\cloud de Matick Code con cliente OpenAI-compatible conectado
 - El menú de Matick ahora usa el alto disponible para desplazarse y deja que los nombres largos ocupen varias líneas; Chat y la vista inicial de Trabajo empiezan más arriba.
 - Se agregó un botón accesible en cada tarjeta de Mini Clare y Mini Leon. Al comenzar una tarea se pliegan los dos chats; cada uno se puede volver a abrir manualmente.
 - Pruebas nuevas y de navegación: 10/10 aprobadas. `mini_chats.mjs` pasó `node --check`; `server.py` pasó `python -m py_compile`.
-- Los archivos se copiaron a la instalación local. Queda pendiente comprobarlos en una ventana de Matick: el servicio local no respondió en `127.0.0.1:8787` durante esta revisión.
+- Los archivos se copiaron a la instalación local. Después se abrió Matick y el servicio `127.0.0.1:8787` respondió en `/health` con HTTP 200; el HTML, `mini_chats.mjs`, `webview-preview.js`, `navegacion-principal.css` y la página J.A.R.V.I.S. también respondieron correctamente.
+- El endpoint de búsqueda integrado devolvió tres fuentes. J.A.R.V.I.S. recibió MJPEG HTTP 200 con un cuadro JPEG válido de 8,787 bytes; no se guardó la imagen. En la ventana se ven las dos tarjetas, pero falta verificar visualmente el clic de plegado, la vista previa web y el video pintado en el HUD.
+- `GET /v1/escritorio` reportó Escritorio Local activo y no aislado. No se ejecutó ninguna acción sobre otras aplicaciones; por eso el control de PC sigue sin prueba funcional de extremo a extremo.
+- El código está publicado en `feat/matick-nube-webview-camera-20261202`, en `8a7fc02812947396f5de0a5fe803d53bcc8b250c`. La rama `main` permanece intacta.
