@@ -1,0 +1,8 @@
+{
+  "python": "..\\Matick-Local\\runtime\\python.exe",
+  "pythonSitePackages": "..\\Matick-Local\\runtime\\Lib\\site-packages",
+  "directMLSitePackages": "..\\Matick-Local\\directml\\Lib\\site-packages",
+  "modelDir": "..\\Matick-Local\\models",
+  "embeddingDir": "..\\Matick-Local\\models\\Embedding Gemma 2",
+  "dataDir": "..\\Matick-Local\\data"
+}

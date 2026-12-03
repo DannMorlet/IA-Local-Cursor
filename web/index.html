@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Matick · Asistente local con Tal</title>
+  <link rel="icon" type="image/png" href="/matick-icon.png">
+  <link rel="stylesheet" href="/matick.css?v=20261122-6">
+</head>
+<body>
+  <div id="matick-app" class="matick-app">
+    <aside id="sidebar" class="matick-sidebar" aria-label="Conversaciones y espacios de Matick">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <span class="tal-logo" aria-hidden="true">✦</span>
+          <div class="sidebar-brand-txt">
+            <strong>Matick <span class="sidebar-autor">- Morlet</span></strong>
+            <small>Asistente en tu PC</small>
+          </div>
+        </div>
+        <button type="button" id="btn-nueva-charla" class="primary sidebar-new-btn" title="Iniciar una nueva conversación">
+          <span aria-hidden="true">＋</span>
+          <span>Nueva conversación</span>
+        </button>
+      </div>
+
+      <div class="sidebar-search-wrap">
+        <label class="sr-only" for="buscador-chats">Buscar conversaciones</label>
+        <input id="buscador-chats" type="search" placeholder="Buscar conversación…" autocomplete="off">
+      </div>
+
+      <div class="sidebar-section-label">Espacios de trabajo</div>
+      <nav class="sidebar-nav" aria-label="Espacios de Matick">
+        <button type="button" class="side-nav-btn active" data-espacio="neuronal">
+          <span class="side-nav-ico" aria-hidden="true">🧠</span>
+          <span>Chat con Tal</span>
+        </button>
+        <button type="button" class="side-nav-btn" data-espacio="chat">
+          <span class="side-nav-ico" aria-hidden="true">💬</span>
+          <span>Tal + Memoria + Visión</span>
+        </button>
+        <button type="button" class="side-nav-btn" data-espacio="codigo">
+          <span class="side-nav-ico" aria-hidden="true">🛠</span>
+          <span>Tal Code (PC y código)</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section-label">Conversaciones locales</div>
+      <div id="lista-chats" class="sidebar-chat-list" role="list" aria-label="Historial de conversaciones"></div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-card">
+          <span id="side-motor-dot" class="sidebar-dot-offline" aria-hidden="true"></span>
+          <div class="sidebar-footer-txt">
+            <strong id="side-motor-titulo">Tal en espera</strong>
+            <small id="side-motor-sub">Elige un perfil o acelerador</small>
+          </div>
+          <button type="button" id="btn-ajustes-side" class="ghost tal-btn-sm" title="Ver estado de hardware y Windows 11">Ajustes</button>
+        </div>
+      </div>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <main class="matick-workspace" aria-label="Área principal de Matick">
+      <header class="tal-head">
+        <div class="tal-brand">
+          <button type="button" id="btn-toggle-sidebar" class="ghost matick-icon-btn" aria-label="Mostrar u ocultar menú lateral" aria-expanded="true" title="Mostrar u ocultar menú de conversaciones">☰</button>
+          <span class="tal-logo" aria-hidden="true">✦</span>
+          <div class="tal-brand-copy">
+            <h1 id="tal-titulo">Matick</h1>
+            <p id="tal-profesor" class="tal-sub">Tal · Preparado para el perfil seleccionado</p>
+          </div>
+        </div>
+        <div class="tal-head-actions">
+          <span id="tal-badge-motor" class="tal-chip" data-estado="esperando">Tal · Listo</span>
+          <div class="compat-switch" role="group" aria-label="Perfil de compatibilidad">
+            <button type="button" id="btn-perfil-pc" class="compat-profile-btn" data-perfil="pc" aria-pressed="false" title="Elegir automáticamente el mejor acelerador disponible">Automático</button>
+            <button type="button" id="btn-perfil-retro" class="compat-profile-btn" data-perfil="retro" aria-pressed="false" title="Usar el modo compatible">Modo compatible</button>
+          </div>
+          <div class="accel-switch" id="accel-switch" role="group" aria-label="Acelerador disponible">
+            <button type="button" class="accel-btn" id="btn-accel-gpu" data-accel="gpu" title="Cargar Tal en una GPU disponible">🎮 GPU</button>
+            <button type="button" class="accel-btn" id="btn-accel-npu" data-accel="npu" title="Cargar Tal en una NPU disponible">⚡ NPU</button>
+            <button type="button" class="accel-btn" id="btn-accel-cpu" data-accel="cpu" title="Cargar Tal en la CPU disponible">🧠 CPU</button>
+            <button type="button" class="accel-unload-btn" id="btn-descargar-motor" title="Descargar Tal de memoria" hidden>⏏</button>
+          </div>
+          <button type="button" class="ghost tal-btn-sm" id="tal-carpeta" title="Ver detalles del modelo y su ubicación local">📂 Carpeta</button>
+          <button type="button" class="ghost matick-icon-btn" id="btn-tema" aria-label="Cambiar entre tema claro y oscuro" title="Cambiar tema claro/oscuro">☾</button>
+        </div>
+      </header>
+
+      <div class="tal-toolbar">
+        <div class="tal-modes" role="tablist" aria-label="Modo de Matick con Tal">
+          <button type="button" class="tal-mode-tab active" data-modo="neuronal" role="tab" aria-selected="true">🧠 Tal</button>
+          <button type="button" class="tal-mode-tab" data-modo="chat" role="tab" aria-selected="false">💬 Tal + Memoria + Visión</button>
+          <button type="button" class="tal-mode-tab" data-modo="codigo" role="tab" aria-selected="false">🛠 Tal Code</button>
+        </div>
+
+        <div class="tal-train-bar">
+          <button class="primary tal-btn-sm" type="button" id="tal-ensenar">✦ Enseñar a Tal</button>
+          <button class="ghost tal-btn-sm" type="button" id="tal-limpiar-chat" title="Limpiar mensajes de la conversación actual">🗑 Limpiar</button>
+        </div>
+      </div>
+
+      <div class="tal-stats-strip" id="tal-stats-strip" aria-live="polite">
+        <button type="button" class="tal-stat-pill active" id="pill-conv" aria-pressed="true">🧠 Conversación en interfaz</button>
+        <button type="button" class="tal-stat-pill active" id="pill-vis" aria-pressed="true">👁️ Visión</button>
+        <button type="button" class="tal-stat-pill active" id="pill-aud" aria-pressed="true">🎧 Audio</button>
+        <div class="win11-power-group" role="group" aria-label="Perfil de energía de Windows">
+          <button type="button" class="tal-stat-pill win11-mode active" data-win11="rendimiento" title="Prioriza el rendimiento">⚡ Rendimiento</button>
+          <button type="button" class="tal-stat-pill win11-mode" data-win11="eficiencia" title="Reduce el uso de energía">🍃 Eficiencia</button>
+          <button type="button" class="tal-stat-pill win11-mode" data-win11="pausado" title="Pausa la actividad de Matick">⏸ Pausar</button>
+        </div>
+        <button type="button" class="tal-stat-pill warn" id="pill-hw" title="Ver estado del motor y del sistema">Estado del sistema</button>
+        <span class="tal-stat-pill tok-ctx-pill" id="pill-tok-ctx" title="Velocidad real de generación y tokens usados en contexto">⚡ — tok/s · 0 ctx</span>
+      </div>
+
+      <div class="tal-progress-bar" id="tal-progress-box" hidden aria-live="polite">
+        <span id="tal-progress-text">Matick está listo.</span>
+        <button type="button" id="tal-progress-close" class="ghost tal-btn-xs">Cerrar</button>
+      </div>
+
+      <div class="tal-chat-feed" id="tal-chat-feed" aria-live="polite"></div>
+
+      <div class="tal-quick-chips" id="tal-quick-chips" aria-label="Sugerencias rápidas para Matick">
+        <button type="button" class="tal-quick-btn" data-prompt="¿Quién eres?">👋 ¿Quién eres?</button>
+        <button type="button" class="tal-quick-btn" data-prompt="¿Cómo te llamas?">🏷 ¿Cómo te llamas?</button>
+        <button type="button" class="tal-quick-btn" data-prompt="¿Quién te creó?">🧑‍💻 ¿Quién te creó?</button>
+        <button type="button" class="tal-quick-btn" data-prompt="Calcula el área de un rectángulo en Python.">🐍 Función en Python</button>
+        <button type="button" class="tal-quick-btn" data-prompt="Tengo un problema con mi programa">🛠 Diagnosticar programa</button>
+      </div>
+
+      <form id="tal-form" class="tal-composer">
+        <div class="tal-attach-bar" id="tal-attach-bar">
+          <input id="tal-wav" type="file" accept=".wav,audio/wav" hidden>
+          <button type="button" class="ghost tal-attach-btn" id="tal-wav-btn" title="Adjuntar un clip WAV para futura escucha de audio">Oír numeral</button>
+          <input id="tal-imagenes" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+          <button type="button" class="ghost tal-attach-btn" id="tal-adjuntar-btn" title="Adjuntar hasta 4 imágenes PNG/JPEG">🖼 <span>Imagen</span></button>
+          <span id="tal-imagenes-estado" class="tal-attach-status" aria-live="polite">Sin imágenes adjuntas.</span>
+        </div>
+
+        <div id="tal-preview-strip" class="tal-preview-strip" hidden aria-label="Archivos adjuntos preparados"></div>
+
+        <div class="tal-input-row">
+          <label class="sr-only" for="tal-pregunta">Mensaje para Matick</label>
+          <textarea id="tal-pregunta" required maxlength="4000" rows="2" placeholder="Escribe a Matick (Tal) en español mexicano… (Enter envía · Shift+Enter nueva línea)"></textarea>
+          <button class="primary tal-send-btn" type="submit" id="tal-enviar-btn"><span>Enviar</span> ➤</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <dialog id="modal-motor" class="matick-modal" aria-labelledby="modal-motor-titulo">
+    <div class="matick-modal-head">
+      <h2 id="modal-motor-titulo">Estado de conexión · Matick + Tal</h2>
+      <button type="button" class="tal-close-x" id="cerrar-modal-motor" aria-label="Cerrar ventana">✕</button>
+    </div>
+    <div class="matick-modal-body">
+      <p class="modal-lead">
+        <strong>Matick</strong> arranca en DRAM y te permite elegir el perfil para tu PC o la retrocompatibilidad con GPU DirectX 12 y CPU.
+      </p>
+      <div class="modal-spec-list">
+        <div class="modal-spec-item">
+          <span class="spec-k">Programa</span>
+          <strong class="spec-v">Matick · proyecto local</strong>
+        </div>
+        <div class="modal-spec-item">
+          <span class="spec-k">Modelo asignado · ruta local configurable</span>
+          <strong class="spec-v" id="sys-motor-resumen">Tal con visión y audio · Esperando acelerador (GPU / NPU / CPU)</strong>
+          <div id="sys-modelo-txt" class="spec-code">Verificando encabezados GGUF…</div>
+        </div>
+        <div class="modal-spec-item">
+          <span class="spec-k">Rutas locales detectadas</span>
+          <code class="spec-code">Tal.gguf · mmproj-Tal-Vision.gguf · mmproj-Tal-Audio.gguf</code>
+        </div>
+        <div class="modal-spec-item">
+          <span class="spec-k">Sistema Windows 11 26H2 + Hardware</span>
+          <div id="sys-telemetria-txt" class="spec-code">Consultando PID, EcoQoS, NVMe y DRAM…</div>
+          <label class="modal-check-row">
+            <input type="checkbox" id="chk-auto-eficiencia" checked>
+            <span>Activar Modo Eficiencia automático al minimizar Matick</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-bench-nvme" class="ghost tal-btn-sm">⚡ Medir almacenamiento</button>
+        <button type="button" id="btn-abrir-modelo-ia" class="ghost tal-btn-sm">🧠 Abrir modelo IA</button>
+        <button type="button" id="btn-probar-carpeta" class="ghost tal-btn-sm">📂 Abrir carpeta del proyecto</button>
+        <button type="button" id="btn-cerrar-modal-ok" class="primary tal-btn-sm">Entendido</button>
+      </div>
+      <p id="modal-motor-feedback" class="modal-feedback" aria-live="polite"></p>
+    </div>
+  </dialog>
+
+  <dialog id="modal-ensenar" class="matick-modal lesson-modal" aria-labelledby="lesson-title" aria-describedby="lesson-help">
+    <div class="matick-modal-head">
+      <h2 id="lesson-title">Enseñar a Tal</h2>
+      <button type="button" class="tal-close-x" id="lesson-close" aria-label="Cerrar ventana">✕</button>
+    </div>
+    <div class="matick-modal-body">
+      <p id="lesson-help" class="modal-lead">Enseña una respuesta corta o revisa tus ejemplos guardados. Tal contestará después de guardar la lección.</p>
+      <div class="lesson-mode-switch" role="tablist" aria-label="Tipo de entrenamiento">
+        <button type="button" id="lesson-mode-single" class="lesson-mode-btn active" role="tab" aria-selected="true" aria-controls="lesson-panel-single" tabindex="0">Enseñar una respuesta</button>
+        <button type="button" id="lesson-mode-examples" class="lesson-mode-btn" role="tab" aria-selected="false" aria-controls="lesson-panel-examples" tabindex="-1">Entrenar con mis ejemplos</button>
+      </div>
+      <section id="lesson-panel-single" role="tabpanel" aria-labelledby="lesson-mode-single" class="lesson-panel">
+        <div class="lesson-step-heading"><span class="lesson-step-number">1</span><div><h3>Escribe el ejemplo</h3><p>Incluye cómo te preguntarán y la respuesta que quieres enseñarle a Tal.</p></div></div>
+        <label class="lesson-field" for="lesson-question">Pregunta<textarea id="lesson-question" rows="2" required aria-describedby="lesson-question-help lesson-question-count lesson-context-count" placeholder="Ejemplo: ¿Cómo se llama mi cuaderno?"></textarea><small id="lesson-question-help">Usa la pregunta completa como la dirías en el chat.</small><small id="lesson-question-count">240 bytes disponibles</small></label>
+        <label class="lesson-field" for="lesson-answer">Respuesta esperada<textarea id="lesson-answer" rows="3" required aria-describedby="lesson-answer-help lesson-answer-count lesson-context-count" placeholder="Ejemplo: Se llama Nopal Azul."></textarea><small id="lesson-answer-help">Tal practicará esta respuesta exacta.</small><small id="lesson-answer-count">240 bytes disponibles</small></label>
+        <small id="lesson-context-count" class="lesson-context-count" data-invalid="false">Escribe ambos campos para calcular el contexto.</small>
+        <div class="lesson-actions lesson-example-actions"><button type="button" class="ghost tal-btn-sm" id="lesson-example">Cargar ejemplo de muestra</button><button type="button" class="ghost tal-btn-sm" id="lesson-preview-before">Ver cómo responde ahora</button></div>
+        <section id="lesson-comparison" class="lesson-comparison" hidden aria-live="polite"><div><h3>Antes de guardar</h3><pre id="lesson-before"></pre></div><div><h3>Después de guardar y volver a probar</h3><pre id="lesson-after"></pre></div></section>
+        <section class="lesson-library" aria-labelledby="lesson-library-title"><h3 id="lesson-library-title">Tus lecciones guardadas</h3><p class="lesson-library-hint">Retirar una lección solo la excluye de entrenamientos nuevos. Tal conserva la respuesta aprendida y puedes reactivarla.</p><label class="sr-only" for="lesson-search">Buscar en tus lecciones</label><input id="lesson-search" type="search" placeholder="Buscar por pregunta o respuesta…" autocomplete="off"><div id="lesson-list" role="list" aria-live="polite"></div>
+          <div class="lesson-backup" role="group" aria-labelledby="lesson-backup-title">
+            <h4 id="lesson-backup-title">Copia de seguridad</h4>
+            <p>Descarga tus lecciones y sus ajustes. Al restaurar, se agregan las que faltan y se conservan las actuales.</p>
+            <div class="lesson-backup-actions">
+              <button type="button" id="lesson-backup-export" class="ghost tal-btn-sm">Descargar copia</button>
+              <button type="button" id="lesson-backup-pick" class="ghost tal-btn-sm">Elegir una copia</button>
+              <input type="file" id="lesson-backup-file" accept=".talbackup,application/vnd.matick.talbackup" hidden>
+              <button type="button" id="lesson-backup-restore" class="primary tal-btn-sm" disabled>Restaurar lecciones</button>
+            </div>
+            <p id="lesson-backup-status" class="modal-feedback" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+        <p id="lesson-feedback" class="modal-feedback" role="status" aria-live="polite"></p>
+        <button type="button" class="ghost tal-btn-sm" id="lesson-retry" hidden>Reintentar</button>
+      </section>
+      <section id="lesson-panel-examples" role="tabpanel" aria-labelledby="lesson-mode-examples" class="lesson-panel" hidden>
+        <div class="lesson-step-heading"><span class="lesson-step-number">1</span><div><h3>Revisa tus ejemplos</h3><p>Importa un archivo CSV o JSON para ver cuáles están listos.</p></div></div>
+        <label class="lesson-file-picker">Seleccionar archivo de ejemplos<input id="lesson-batch-file" type="file" accept=".csv,.json,text/csv,application/json"></label>
+        <p class="lesson-hint">CSV: columnas <code>pregunta</code> y <code>respuesta</code>. JSON: una lista con esos mismos campos. La revisión no modifica a Tal.</p>
+        <p id="lesson-batch-summary" class="lesson-batch-summary" role="status" aria-live="polite">Aún no seleccionas un archivo. Máximo 100 ejemplos, 240 bytes por pregunta y por respuesta.</p>
+        <div id="lesson-batch-errors" class="lesson-batch-errors" role="list" aria-live="polite"></div>
+        <div id="lesson-batch-preview" class="lesson-batch-preview" aria-label="Vista previa de ejemplos"></div>
+        <button type="button" id="lesson-batch-train" class="primary tal-btn-sm" disabled aria-describedby="lesson-batch-reason">Entrenar con estos ejemplos</button>
+        <p id="lesson-batch-reason" class="lesson-hint">Tal revisa y guarda cada respuesta. Si una no se puede aprender, te dirá cuántas quedaron guardadas.</p>
+        <p id="lesson-batch-progress" class="modal-feedback" role="status" aria-live="polite">Importa un archivo para comenzar.</p>
+        <section class="lesson-long-status" aria-labelledby="lesson-long-title">
+          <h3 id="lesson-long-title">Entrenamiento continuo de Tal</h3>
+          <p id="lesson-long-state" role="status" aria-live="polite">Consulta el estado del trabajo guardado en este equipo.</p>
+          <label class="lesson-field lesson-long-duration" for="lesson-long-duration">Duración del entrenamiento
+            <select id="lesson-long-duration"><option value="10">Prueba · 10 segundos</option><option value="60">Prueba · 1 minuto</option><option value="3600">1 hora activa</option><option value="86400">24 horas activas</option></select>
+          </label>
+          <p class="lesson-hint">Tal usa Tal.gguf como base y practica varias veces con los ejemplos elegidos hasta completar el tiempo activo. Al pausar, guarda el avance y detiene el reloj. Al terminar, revisa preguntas reservadas y un banco general; el candidato queda aparte hasta superar ambas revisiones.</p>
+          <dl><div><dt>Tiempo activo</dt><dd id="lesson-long-time">—</dd></div><div><dt>Ejemplos y comprobaciones</dt><dd id="lesson-long-examples">Se muestran al preparar el trabajo</dd></div><div><dt>Calidad de respuestas</dt><dd id="lesson-long-quality">Esperando evaluación</dd></div><div><dt>Último guardado</dt><dd id="lesson-long-saved">—</dd></div><div><dt>Estimación de cierre</dt><dd id="lesson-long-estimate">Esperando mediciones del trabajo.</dd></div></dl>
+          <p class="lesson-long-destination">Carpeta del resultado: <code id="lesson-long-target">Se asigna al iniciar.</code></p>
+          <div class="lesson-actions" role="group" aria-label="Controles del entrenamiento de Tal">
+            <button type="button" class="primary tal-btn-sm" id="lesson-long-start">Iniciar entrenamiento</button>
+            <button type="button" class="ghost tal-btn-sm" id="lesson-long-pause" disabled>Pausar y guardar</button>
+            <button type="button" class="ghost tal-btn-sm" id="lesson-long-resume" disabled>Reanudar</button>
+            <button type="button" class="ghost tal-btn-sm" id="lesson-long-recover" hidden>Recuperar trabajo</button>
+            <button type="button" class="ghost tal-btn-sm" id="lesson-long-evaluate" hidden>Reevaluar candidato</button>
+            <button type="button" class="ghost tal-btn-sm" id="lesson-long-cancel" disabled>Cancelar</button>
+          </div>
+        </section>
+      </section>
+      <div id="lesson-single-actions" class="lesson-actions"><button type="button" class="ghost tal-btn-sm" id="lesson-test" disabled>Probar en un chat nuevo</button><button type="button" class="primary tal-btn-sm" id="lesson-train">Guardar y enseñar esta respuesta</button></div>
+    </div>
+  </dialog>
+
+  <script src="/matick.js?v=20261203-1" defer></script>
+</body>
+</html>

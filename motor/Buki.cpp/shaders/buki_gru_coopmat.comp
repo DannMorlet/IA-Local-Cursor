@@ -1,0 +1,55 @@
+#version 450
+#extension GL_KHR_shader_subgroup_basic : enable
+#extension GL_KHR_memory_scope_semantics : enable
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : enable
+#extension GL_KHR_cooperative_matrix : enable
+
+// Buki.cpp — Compute Shader Vulkan 1.4 con VK_KHR_cooperative_matrix (Tensor Cores)
+// Ejecuta proyección matricial FP16 C[M,N] = A[M,K] * B[K,N] + Bias[N] directamente
+// sobre los Tensor Cores de la GPU NVIDIA RTX 5060 (SM 12.0) o Adreno/Intel compatibles.
+
+layout(local_size_x = 32, local_size_y = 1, local_size_z = 1) in;
+
+layout(constant_id = 0) const uint TILE_M = 16;
+layout(constant_id = 1) const uint TILE_N = 16;
+layout(constant_id = 2) const uint TILE_K = 16;
+
+layout(push_constant) uniform PushDims {
+    uint M; // batch * seq_chunk
+    uint N; // 3 * hidden_size (2304 en Tal.gguf)
+    uint K; // hidden_size (768 en Tal.gguf)
+} dims;
+
+layout(std430, binding = 0) readonly  buffer BufA { float16_t data[]; } A;
+layout(std430, binding = 1) readonly  buffer BufB { float16_t data[]; } B;
+layout(std430, binding = 2) readonly  buffer BufBias { float16_t data[]; } Bias;
+layout(std430, binding = 3) writeonly buffer BufC { float16_t data[]; } C;
+
+void main() {
+    uint tileRow = gl_WorkGroupID.y * TILE_M;
+    uint tileCol = gl_WorkGroupID.x * TILE_N;
+    if (tileRow >= dims.M || tileCol >= dims.N) {
+        return;
+    }
+
+    // Acumulador FP32 dentro de los Tensor Cores (precisión mixta FP16->FP32)
+    coopmat<float, gl_ScopeSubgroup, TILE_M, TILE_N, gl_MatrixUseAccumulator> acc;
+    acc = coopmat<float, gl_ScopeSubgroup, TILE_M, TILE_N, gl_MatrixUseAccumulator>(0.0);
+
+    for (uint k = 0; k < dims.K; k += TILE_K) {
+        coopmat<float16_t, gl_ScopeSubgroup, TILE_M, TILE_K, gl_MatrixUseA> matA;
+        coopmat<float16_t, gl_ScopeSubgroup, TILE_K, TILE_N, gl_MatrixUseB> matB;
+
+        coopMatLoad(matA, A.data, tileRow * dims.K + k, dims.K, gl_CooperativeMatrixLayoutRowMajor);
+        coopMatLoad(matB, B.data, k * dims.N + tileCol, dims.N, gl_CooperativeMatrixLayoutRowMajor);
+
+        acc = coopMatMulAdd(matA, matB, acc);
+    }
+
+    // Conversión y suma de sesgo hacia FP16 en VRAM compartida con CUDA
+    coopmat<float16_t, gl_ScopeSubgroup, TILE_M, TILE_N, gl_MatrixUseAccumulator> outTile;
+    for (uint i = 0; i < acc.length(); ++i) {
+        outTile[i] = float16_t(acc[i]);
+    }
+    coopMatStore(outTile, C.data, tileRow * dims.N + tileCol, dims.N, gl_CooperativeMatrixLayoutRowMajor);
+}

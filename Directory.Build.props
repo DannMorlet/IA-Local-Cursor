@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\Matick-Local\build-cache\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)..\Matick-Local\build-cache\bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,18 @@
+{
+  "version": "tal-sintetico-esmx-v1",
+  "metrica": "f1_de_palabras_normalizadas",
+  "casos": [
+    { "pregunta": "¿Cuál es la capital de México?", "referencia": "Ciudad de México" },
+    { "pregunta": "¿Cuánto es dos más dos?", "referencia": "Cuatro" },
+    { "pregunta": "¿Cuánto es tres más cinco?", "referencia": "Ocho" },
+    { "pregunta": "¿En qué idioma se habla principalmente en México?", "referencia": "Español" },
+    { "pregunta": "¿De qué color suele ser un limón maduro?", "referencia": "Amarillo" },
+    { "pregunta": "¿Cuántos minutos tiene una hora?", "referencia": "Sesenta" },
+    { "pregunta": "¿Cuál es el resultado de sumar seis y cuatro?", "referencia": "Diez" },
+    { "pregunta": "¿Cuál es el antónimo de caliente?", "referencia": "Frío" },
+    { "pregunta": "Completa la serie: lunes, martes, miércoles. ¿Qué sigue?", "referencia": "Jueves" },
+    { "pregunta": "Dime un saludo breve en español.", "referencia": "Hola" },
+    { "pregunta": "¿Qué forma tiene una pelota común?", "referencia": "Esférica" },
+    { "pregunta": "¿Cuánto es nueve menos cuatro?", "referencia": "Cinco" }
+  ]
+}

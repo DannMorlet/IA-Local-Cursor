@@ -1,46 +1,51 @@
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-.pytest_cache/
-.mypy_cache/
+# Recursos grandes o específicos de cada equipo (se guardan fuera del código).
+/matick.local.json
+/runtime/
+/directml/
+/modelo IA/
+/Embedding Gemma 2/
+/datos/
+/backups/
+/Scripts/
+/Include/
+/pyvenv.cfg
+/lib/site-packages/
+/motor/cache_buki/
+/src/bin/
+/src/obj/
+/Matick.exe
+/Matick.dll
+/Matick.deps.json
+/Matick.runtimeconfig.json
+/Matick.pdb
+/Microsoft.Web.WebView2.Core.dll
+/Microsoft.Web.WebView2.WinForms.dll
+/WebView2Loader.dll
+/release/
+/publish/
+**/__pycache__/
+**/*.py[cod]
+*.user
+*.suo
 
-# Local configuration and credentials
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-*.keystore
-*credentials*
-*secrets*
-
-# Models, datasets and user state
-*.gguf
-*.litertlm
-*.onnx
-*.safetensors
-*.pt
-*.pth
-*.db
-*.sqlite
-*.sqlite3
-models/
-modelos/
-data/
-datos/
-
-# Runtime and generated files
-node_modules/
-.dist/
-build/
-dist/
-logs/
-backups/
-*.log
-*.exe
-*.dll
-*.pyd
-*.zip
-*.apk
+# Datos y registros personales que no forman parte del codigo compartible.
+/AGENTS.md
+/BITACORA.md
+/CLAUDE.md
+/.tmp-plan100-ui/
+/trabajo-agente-studio-lm/
+/docs/COMPATIBILIDAD-PC-MORLET.md
+/docs/ESTIMACION-ENTRENAMIENTO-24H.md
+/docs/MATRIZ-ACEPTACION-PLAN-100.md
+/docs/PLAN-100-TAL.md
+/docs/PLAN-1001-TAL.md
+/docs/UMBRAL-CANDIDATO-TAL.json
+/docs/revision-claude-sobre-auditoria-codex-*.md
+/pruebas/pc_prueba/Audio/
+/pruebas/referencia/
+/pruebas/resultados/
+/pruebas/oraculo_audio_log.txt
+/pruebas/*.npy
+/pruebas/*.npz
+/pruebas/**/*.wav
+/pruebas/**/*.bin
